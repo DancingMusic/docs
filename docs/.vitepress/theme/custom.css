@@ -1,0 +1,59 @@
+:root {
+  --vp-c-bg: oklch(98.5% 0.004 245);
+  --vp-c-bg-alt: oklch(100% 0 0);
+  --vp-c-bg-soft: oklch(96% 0.005 245);
+  --vp-c-text-1: oklch(18% 0.014 250);
+  --vp-c-text-2: oklch(38% 0.014 250);
+  --vp-c-text-3: oklch(54% 0.012 250);
+  --vp-c-divider: oklch(90% 0.008 250);
+  --vp-c-border: oklch(90% 0.008 250);
+  --vp-c-brand-1: oklch(56% 0.18 252);
+  --vp-c-brand-2: oklch(50% 0.18 252);
+  --vp-c-brand-3: oklch(62% 0.15 252);
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --vp-nav-height: 56px;
+}
+
+.dark {
+  --vp-c-bg: #111111;
+  --vp-c-bg-alt: #1a1a1a;
+  --vp-c-bg-soft: #161616;
+  --vp-c-text-1: #e5e5e5;
+  --vp-c-text-2: #b7b7b7;
+  --vp-c-text-3: #858585;
+  --vp-c-divider: #2a2a2a;
+  --vp-c-border: #2a2a2a;
+  --vp-c-brand-1: #6da7f7;
+  --vp-c-brand-2: #8ab8f8;
+  --vp-c-brand-3: #4c8eea;
+}
+
+.VPNavBar {
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: color-mix(in srgb, var(--vp-c-bg-alt) 90%, transparent) !important;
+  backdrop-filter: blur(14px);
+}
+
+.VPSidebar { border-right: 1px solid var(--vp-c-divider); }
+.VPDocAside { border-left: 1px solid var(--vp-c-divider); }
+.VPNavBarTitle .title { font-size: .9rem; font-weight: 680; }
+.VPNavBarTitle .logo { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 0 0 1px var(--vp-c-border); }
+.VPDoc .content-container { max-width: 860px; }
+.vp-doc h1 { font-size: 2rem; letter-spacing: -.025em; }
+.vp-doc h2 { margin-top: 48px; padding-bottom: 12px; border-bottom: 1px solid var(--vp-c-divider); }
+.vp-doc p, .vp-doc li { line-height: 1.75; }
+.vp-doc table { display: table; width: 100%; }
+.vp-doc th { text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; }
+.vp-doc div[class*='language-'] { border: 1px solid var(--vp-c-border); border-radius: 10px; }
+.VPFeature { border: 1px solid var(--vp-c-border) !important; background: var(--vp-c-bg-alt) !important; }
+
+.sdk-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 30%, transparent);
+  border-radius: 999px;
+  color: var(--vp-c-brand-1);
+  background: color-mix(in srgb, var(--vp-c-brand-1) 8%, transparent);
+  font: 700 .72rem var(--vp-font-family-mono);
+}
