@@ -1,0 +1,70 @@
+import { defineConfig } from 'vitepress'
+
+function normalizeBase(value: string | undefined): string {
+  if (!value) return '/docs/'
+
+  const withLeadingSlash = value.startsWith('/') ? value : `/${value}`
+  return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`
+}
+
+export default defineConfig({
+  lang: 'zh-CN',
+  title: 'DancingMusic 文档',
+  description: 'DancingMusic 用户、插件与音乐连接器开发文档',
+  base: normalizeBase(process.env.DOCS_BASE_PATH),
+  cleanUrls: true,
+  lastUpdated: true,
+  sitemap: {
+    hostname: process.env.DOCS_SITE_URL || 'https://dancingmusic.github.io/docs/'
+  },
+  head: [
+    ['meta', { name: 'theme-color', content: '#7c3aed' }],
+    ['meta', { property: 'og:type', content: 'website' }]
+  ],
+  themeConfig: {
+    logo: '/logo.svg',
+    siteTitle: 'DancingMusic',
+    nav: [
+      { text: '指南', link: '/guide/' },
+      { text: '插件', link: '/plugins/' },
+      { text: '连接器', link: '/connectors/' },
+      { text: '协议', link: '/protocols/' }
+    ],
+    sidebar: [
+      {
+        text: '开始使用',
+        items: [{ text: '文档首页', link: '/' }, { text: '指南', link: '/guide/' }]
+      },
+      {
+        text: '扩展开发',
+        items: [
+          { text: '插件', link: '/plugins/' },
+          { text: '音乐连接器', link: '/connectors/' },
+          { text: '公开协议', link: '/protocols/' }
+        ]
+      }
+    ],
+    search: { provider: 'local' },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/DancingMusic' }],
+    footer: {
+      message: 'DancingMusic 统一文档站',
+      copyright: 'Copyright © DancingMusic contributors'
+    },
+    notFound: {
+      title: '页面不存在',
+      quote: '这个地址可能已变更，或文档仍在迁移中。',
+      linkLabel: '返回文档首页',
+      linkText: '返回首页'
+    },
+    editLink: {
+      pattern: 'https://github.com/DancingMusic/docs/edit/main/docs/:path',
+      text: '在 GitHub 上编辑此页'
+    },
+    lastUpdated: { text: '最后更新于' },
+    docFooter: { prev: '上一页', next: '下一页' },
+    outline: { label: '页面导航' },
+    returnToTopLabel: '返回顶部',
+    sidebarMenuLabel: '菜单',
+    darkModeSwitchLabel: '主题'
+  }
+})
