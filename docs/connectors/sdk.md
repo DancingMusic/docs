@@ -28,7 +28,7 @@ export default class ExampleConnector implements MusicConnector {
 
 当前 capability：`search`、`stream`、`lyrics`、`playlist`、`login`、`user-library`、`recommendations`。只声明真实实现且经过契约测试的能力。
 
-配置字段当前支持 `text | url | password`，并可声明 `required/placeholder/default/help`。Cookie、Token、密码和密钥不得写入 URL、日志或浏览器 `localStorage`；当前宿主只保留会话态敏感值，后续持久化必须进入宿主凭据保险库。
+配置字段当前支持 `text | url | password`，并可声明 `required/placeholder/default/help`。Cookie、Token、密码和密钥不得写入 URL、日志、Store 记录或浏览器 `localStorage`。宿主已提供按安装 ID 隔离的凭据保险库：桌面版使用 Electron `safeStorage` 加密并原子写入仅当前用户可读的密文文件，Linux `basic_text` 不视为安全后端；Web 版使用 AES-GCM 与 IndexedDB 中不可导出的密钥。安全能力不可用时都只保留当前会话内存态。
 
 ## 平台家族与变体
 
@@ -51,7 +51,9 @@ export default class ExampleConnector implements MusicConnector {
 
 桌面宿主可按连接器返回的 `cookieCapture` 提示，在隔离 session 中打开官方页面并把允许域名的 Cookie 送回 `continue`。Web 端受跨站限制，不应伪装成相同能力。
 
-登录成功后的非敏感 `configPatch` 可进入普通配置；敏感补丁只允许会话态或宿主凭据保险库。连接器不接触其他连接器凭据。
+登录成功后的 `configPatch` 只能包含非敏感配置。宿主只把用户或受控登录窗口提交的敏感字段写入该安装的保险库，并通过该连接器的 `init()` 重新注入；连接器不能用 `configPatch` 传回凭据，也不接触其他连接器的凭据。退出登录、卸载或恢复默认会清除对应凭据。
+
+`authState`、最近认证时间、最近使用时间和保险库后端属于非敏感宿主状态，会与凭据分开持久化。公开 GitHub Pages 只提供文档或只读演示，不接收真实账号 Cookie/Token。
 
 ## 歌单与歌词
 

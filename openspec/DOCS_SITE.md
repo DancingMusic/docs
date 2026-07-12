@@ -22,6 +22,9 @@ This repository is the single source of public documentation for DancingMusic an
 - `connectors`: MusicConnect implementation and distribution documentation.
 - `protocols`: public protocol documentation.
 - Secrets, credentials, private organization material and implementation source are forbidden.
+- Public connector pages document the host-owned credential vault and
+  non-secret account/usage metadata, but MUST NOT collect or demonstrate with
+  live Cookie, Token, password or API-key values.
 
 ## Deployment policy
 
