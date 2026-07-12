@@ -10,9 +10,9 @@ Store 收集和分发实现记录，不吸收实现源码或替代协议。
 
 管理连接器 manifest、registry、查询客户端与连接器公共契约。Connector manifest v1 当前包含：
 
-- `id/name/description/publisher/repository/license/version`；
+- `id/familyId/variant/authRequirement/platforms` 与展示、发布字段；
 - `protocolVersion` 与 capabilities；
-- ESM artifact URL、可选 `sha256-*` integrity 和 `global/china` mirrors；
+- ESM artifact URL、active 版本必需的 `sha256-*` integrity 和可选 `global/china` mirrors；
 - 可选 `networkOrigins` 与 `account` 权限；
 - release notes、发布时间、标签和状态。
 
@@ -22,4 +22,4 @@ Store 收集和分发实现记录，不吸收实现源码或替代协议。
 
 开发者通过 CLI 生成标准记录并向所属 Store 提交 PR，不需要安装 `gh`。宿主只从显式 Store adapter 获取候选版本；没有目录数据时显示不可用，不拼装或猜测下载地址。
 
-更新前比较版本、协议兼容性和新增权限；下载制品后验证完整性，再由插件或连接器运行时事务激活并在失败时回滚。
+MusicStore 的在线机器目录为 `https://dancingmusic.github.io/MusicStore/registry/index.json`。更新前比较版本、协议兼容性和新增权限；下载制品后验证完整性，再由连接器运行时事务激活并在失败时回滚。

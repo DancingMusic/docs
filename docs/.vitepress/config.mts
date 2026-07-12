@@ -46,6 +46,7 @@ export default defineConfig({
           { text: '插件实现', link: '/plugins/implementations' },
           { text: '音乐连接器总览', link: '/connectors/' },
           { text: 'MusicConnect SDK', link: '/connectors/sdk' },
+          { text: '平台适配策略', link: '/connectors/platforms' },
           { text: '连接器实现', link: '/connectors/implementations' },
           { text: '公开协议', link: '/protocols/' }
         ]

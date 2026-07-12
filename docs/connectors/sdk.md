@@ -1,15 +1,17 @@
 # MusicConnect 连接器协议
 
-MusicConnect 定义音乐平台实现与宿主之间的标准接口。具体平台逻辑位于独立 `MusicConnect-*` 仓库；Store 记录和契约类型当前由 `@dancingmusic/music-store` 提供。
+MusicConnect 定义音乐平台实现与宿主之间的标准接口。具体平台逻辑位于独立 `MusicConnect-*` 仓库；协议类型由 `@dancingmusic/music-connect` 提供，MusicStore 只管理实现目录与发布元数据。
 
 ## 最小契约
 
 ```ts
-import type { MusicConnector } from '@dancingmusic/music-store'
+import type { MusicConnector } from '@dancingmusic/music-connect'
 
 export default class ExampleConnector implements MusicConnector {
   readonly meta = {
-    id: 'example', name: 'Example', version: '1.0.0',
+    id: 'example', familyId: 'example', name: 'Example', version: '1.0.0',
+    variant: 'anonymous', authRequirement: 'none',
+    supportedHosts: ['web', 'desktop'],
     capabilities: ['search', 'stream'] as const
   }
   async init(config?: Record<string, unknown>) {}
@@ -26,7 +28,17 @@ export default class ExampleConnector implements MusicConnector {
 
 当前 capability：`search`、`stream`、`lyrics`、`playlist`、`login`、`user-library`、`recommendations`。只声明真实实现且经过契约测试的能力。
 
-配置字段当前支持 `text | url | password`，并可声明 `required/placeholder/default/help`。敏感值由宿主持久化并只传给对应连接器。
+配置字段当前支持 `text | url | password`，并可声明 `required/placeholder/default/help`。Cookie、Token、密码和密钥不得写入 URL、日志或浏览器 `localStorage`；当前宿主只保留会话态敏感值，后续持久化必须进入宿主凭据保险库。
+
+## 平台家族与变体
+
+每个实现声明 `familyId`、`variant`、`authRequirement` 和 `supportedHosts`：
+
+- `anonymous`：不提供登录，不读取账号凭据；
+- `account`：必须提供登录能力，并由宿主管理凭据与会话；
+- `hybrid`：只在匿名与账号确实共享同一安全边界时使用。
+
+同一平台同时存在匿名与账号能力时，默认使用两个实现仓库和不同实现 ID，例如 `qq-music` 与 `qq-music-account`。这样匿名网关不会接触账号 Cookie，用户也能单独安装、授权和升级。
 
 ## 登录协议
 
@@ -39,7 +51,7 @@ export default class ExampleConnector implements MusicConnector {
 
 桌面宿主可按连接器返回的 `cookieCapture` 提示，在隔离 session 中打开官方页面并把允许域名的 Cookie 送回 `continue`。Web 端受跨站限制，不应伪装成相同能力。
 
-登录成功后的 `configPatch` 由宿主保存；连接器不接触其他连接器凭据。
+登录成功后的非敏感 `configPatch` 可进入普通配置；敏感补丁只允许会话态或宿主凭据保险库。连接器不接触其他连接器凭据。
 
 ## 歌单与歌词
 
@@ -49,4 +61,4 @@ export default class ExampleConnector implements MusicConnector {
 
 插件不得调用连接器。只有宿主管理连接器实例、登录、缓存、速率、播放地址与队列，再通过只读快照或 `DanceHostActions` 服务插件。
 
-下一步：[官方连接器](/connectors/implementations) · [Store 发布](/ecosystem/stores)
+下一步：[平台适配策略](/connectors/platforms) · [官方连接器](/connectors/implementations) · [Store 发布](/ecosystem/stores)

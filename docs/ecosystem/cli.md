@@ -7,7 +7,7 @@ CLI 面向独立插件和连接器开发者，提供 manifest 校验、诊断、
 要求 Node.js 20 或更高版本。CLI 尚未发布到 npm，当前安装固定 Git 提交：
 
 ```bash
-npm install --global github:DancingMusic/CLI#0b28c61642bd9ba1a8d8d794c13ebbef60d05cba
+npm install --global github:DancingMusic/CLI#b0b5b3e077cd4e51c830c4bd7f10ff851f63aaf7
 dancingmusic validate
 dancingmusic manifest
 dancingmusic doctor
@@ -38,7 +38,7 @@ dancingmusic submit --dry-run
 }
 ```
 
-生产 artifact 必须使用不可变版本；声明 GitHub/Gitee mirrors 时必须提供共同的 integrity 摘要。
+连接器 manifest 还必须声明 `familyId/variant/authRequirement/platforms`。生产 artifact 必须使用不可变版本；连接器投稿及任何带 GitHub/Gitee mirrors 的投稿必须提供共同的 integrity 摘要。
 
 ## 常用命令
 

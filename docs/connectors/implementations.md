@@ -1,12 +1,15 @@
 # 官方连接器实现
 
-| 实现 | 数据源与边界 | 在线 Demo |
-| --- | --- | --- |
-| [NetEase](https://github.com/DancingMusic/MusicConnect-NetEase) | 网易云搜索、播放、歌词、歌单；桌面网页登录与 Web 跨站能力不同 | [Demo](https://dancingmusic.github.io/MusicConnect-NetEase/) |
-| [QQMusic](https://github.com/DancingMusic/MusicConnect-QQMusic) | QQ 音乐；登录与可选代理配置由实现声明 | [Demo](https://dancingmusic.github.io/MusicConnect-QQMusic/) |
-| [iTunes](https://github.com/DancingMusic/MusicConnect-iTunes) | iTunes Search / RSS 公共目录与试听，不等于完整 Apple Music | [Demo](https://dancingmusic.github.io/MusicConnect-iTunes/) |
-| [Archive](https://github.com/DancingMusic/MusicConnect-Archive) | Internet Archive 公共音频 | [Demo](https://dancingmusic.github.io/MusicConnect-Archive/) |
-| [Radio](https://github.com/DancingMusic/MusicConnect-Radio) | Radio Browser 互联网直播流 | [Demo](https://dancingmusic.github.io/MusicConnect-Radio/) |
-| [Spotify](https://github.com/DancingMusic/MusicConnect-Spotify) | Spotify Web API；需要 access token 或 token endpoint | [Demo](https://dancingmusic.github.io/MusicConnect-Spotify/) |
+| 实现 | 变体 | 平台 | 数据源与边界 |
+| --- | --- | --- | --- |
+| [NetEase](https://github.com/DancingMusic/MusicConnect-NetEase) | 匿名 | Web / Desktop | 用户自部署兼容 HTTPS 网关；不内置公共代理，不接收 `MUSIC_U` 或 Cookie |
+| [QQMusic](https://github.com/DancingMusic/MusicConnect-QQMusic) | 匿名 | Web / Desktop | 用户自部署标准网关；不再声称直接兼容路由不同的社区项目，不含登录代码 |
+| [KuGou](https://github.com/DancingMusic/MusicConnect-KuGou) | 匿名 | Web / Desktop | 用户自部署标准网关；播放地址允许因版权或会员限制为空 |
+| [iTunes](https://github.com/DancingMusic/MusicConnect-iTunes) | 匿名 | Web / Desktop | Apple 公共 iTunes Search / RSS 与官方预览，不等于完整 Apple Music |
+| [Archive](https://github.com/DancingMusic/MusicConnect-Archive) | 匿名 | Web / Desktop | Internet Archive 公共音频、元数据与直连播放 |
+| [Radio](https://github.com/DancingMusic/MusicConnect-Radio) | 匿名 | Web / Desktop | Radio Browser 互联网直播流 |
+| [Spotify](https://github.com/DancingMusic/MusicConnect-Spotify) | 账号 | Web / Desktop | 官方 Spotify Web API；短期 Token 或可信 Token 端点，预览 URL 可能为空 |
 
-Demo 用于验证动态加载、配置、登录 action、搜索、播放、歌词与歌单行为，不是生产凭据托管服务。正式可安装版本、镜像和兼容信息以 MusicStore 为准。
+所有正式连接器都通过 MusicStore 发布不可变 SemVer 制品和 SHA-256 SRI。主仓安装前验证摘要，升级失败时保留旧实现。需要自部署网关的连接器安装后必须先填写网关地址。
+
+汽水音乐当前没有上架实现：暂未找到适合普通第三方应用的稳定官方目录 API，而公开样例多依赖设备标识、签名参数或媒体解密。DancingMusic 不集成绕过、解密或无明确许可的实现；取得官方 SDK/API 后再建立独立仓库。
