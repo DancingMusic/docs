@@ -4,4 +4,4 @@
 
 登录、数据获取、播放地址解析等平台能力由连接器实现负责；宿主负责共享实例、凭据、缓存、权限和生命周期。
 
-> 详细的协议、CLI、发布和升级文档将在现有连接器文档迁移后补充。
+继续阅读：[MusicConnect SDK](/connectors/sdk)、[官方连接器](/connectors/implementations)、[CLI 与 Dev 工具](/ecosystem/cli)。

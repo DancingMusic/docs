@@ -7,7 +7,7 @@ DancePlugin 是视觉插件与 DancingMusic 宿主之间的公开协议。插件
 ## 安装与最小实现
 
 ```bash
-npm install @dancingmusic/plugin-sdk
+npm install github:DancingMusic/DancingPlugin#100f70248f960df5315a68d7e0c412033f339c3e
 ```
 
 ```ts

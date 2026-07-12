@@ -4,4 +4,4 @@
 
 插件不直接调用音乐连接器。需要音乐能力时，通过宿主注入的数据或 `DanceHostActions` 请求，由 DancingMusic 统一代理。
 
-> 详细的 SDK、CLI、发布和升级文档将在现有插件文档迁移后补充。
+继续阅读：[DancePlugin SDK](/plugins/sdk)、[发布与升级](/plugins/distribution)、[CLI 与 Dev 工具](/ecosystem/cli)。
