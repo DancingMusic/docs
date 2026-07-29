@@ -4,14 +4,16 @@
 
 ## 当前决策
 
-| 平台 | 当前实现 | 登录 | 推荐后端 | 主要限制 |
-| --- | --- | --- | --- | --- |
-| 网易云音乐 | `netease-cloud-music` | 无 | 自部署 NeteaseCloudMusicApi 兼容 HTTPS 网关 | 代表性社区项目已停止维护；不绑定公共实例 |
-| QQ 音乐 | `qq-music` | 无 | 自部署 DancingMusic 标准网关 | 社区项目路由和许可证不同，连接器只依赖自己的稳定契约 |
-| 酷狗音乐 | `kugou-music` | 无 | 自部署 DancingMusic 标准网关；商用优先官方开放平台 | 公开播放受版权、地区和会员限制 |
-| 汽水音乐 | 暂不上架 | 无 | 等待官方第三方 API/SDK | 不接入设备签名、CENC 解密或无许可证逆向代码 |
-| iTunes | `itunes` | 无 | Apple 官方公共 API | 仅官方试听片段 |
-| Spotify | `spotify` | 必需 | Spotify 官方 Web API | Token 短期有效，完整播放另需 Premium/Web Playback SDK |
+| 平台 | 当前实现 | 登录 | 可用端 | 推荐后端 | 主要限制 |
+| --- | --- | --- | --- | --- | --- |
+| 网易云音乐 | `netease-cloud-music` | 无 | Web / Desktop | 自部署 NeteaseCloudMusicApi 兼容 HTTPS 网关 | 代表性社区项目已停止维护；不绑定公共实例 |
+| 网易云音乐 | `netease-cloud-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 官方窗口登录；当前提供账号摘要、我的歌单与曲库，不声明收藏写入 |
+| QQ 音乐 | `qq-music` | 无 | Web / Desktop | 自部署 DancingMusic 标准网关 | 社区项目路由和许可证不同，连接器只依赖自己的稳定契约 |
+| QQ 音乐 | `qq-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 官方窗口扫码；可用播放地址、喜欢同步等能力受真实账号权益约束 |
+| 酷狗音乐 | `kugou-music` | 无 | Web / Desktop | 自部署 DancingMusic 标准网关；商用优先官方开放平台 | 公开播放受版权、地区和会员限制 |
+| 汽水音乐 | 暂不上架 | — | — | 等待官方第三方 API/SDK | 不接入设备签名、CENC 解密或无许可证逆向代码 |
+| iTunes | `itunes` | 无 | Web / Desktop | Apple 官方公共 API | 仅官方试听片段 |
+| Spotify | `spotify` | 必需 | Web / Desktop | Spotify 官方 Web API | Token 短期有效，完整播放另需 Premium/Web Playback SDK |
 
 ## 网关规则
 
@@ -31,3 +33,5 @@ MusicConnect-QQMusic-Account  -> qq-music-account  (account)
 ```
 
 宿主可同时安装两个实现，但一个 `implementationId` 只对应一个安全与升级边界。账号凭据由宿主代理，插件实现永远不能直接调用连接器或读取凭据。
+
+用户安装与配置步骤见：[添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)。

@@ -6,6 +6,7 @@ DancingMusic 采用轻量宿主、公开协议、Store 管理与独立实现的�
 
 ## 文档入口
 
+- [添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)
 - [插件开发](/plugins/)
 - [音乐连接器开发](/connectors/)
 - [公开协议](/protocols/)

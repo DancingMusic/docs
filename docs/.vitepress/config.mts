@@ -35,7 +35,11 @@ export default defineConfig({
     sidebar: [
       {
         text: '开始使用',
-        items: [{ text: '文档首页', link: '/' }, { text: '指南', link: '/guide/' }]
+        items: [
+          { text: '文档首页', link: '/' },
+          { text: '指南', link: '/guide/' },
+          { text: '添加 QQ / 网易云连接器', link: '/guide/qq-netease-connectors' }
+        ]
       },
       {
         text: '扩展开发',

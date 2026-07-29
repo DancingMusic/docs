@@ -6,4 +6,6 @@
 
 账号型连接器的 Cookie/Token 由宿主保险库持久化，连接器只在自身 `init()`/`login()` 生命周期中使用；公开 Pages 不用于真实账号登录。
 
-继续阅读：[MusicConnect SDK](/connectors/sdk)、[平台适配策略](/connectors/platforms)、[官方连接器](/connectors/implementations)、[CLI 与 Dev 工具](/ecosystem/cli)。
+普通用户安装 QQ 音乐或网易云音乐时，请先阅读：[添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)。
+
+开发者继续阅读：[MusicConnect SDK](/connectors/sdk)、[平台适配策略](/connectors/platforms)、[官方连接器](/connectors/implementations)、[CLI 与 Dev 工具](/ecosystem/cli)。
