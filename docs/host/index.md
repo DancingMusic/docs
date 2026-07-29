@@ -16,5 +16,5 @@ DancePlugin-*  ← plugin runtime ← DancePlugin protocol
 
 生产依赖只接受不可变协议引用和带完整性信息的 SemVer 实现制品；`main/master/latest` 不得作为生产实现版本。
 
-- [Dev Bridge 本机测试](/host/dev-bridge)
+- [Dev Bridge API 与本机测试](/host/dev-bridge)
 - [发布与升级](/ecosystem/releases)

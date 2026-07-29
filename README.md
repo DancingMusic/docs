@@ -40,6 +40,8 @@ docs/
 ├── plugins/
 ├── connectors/
 ├── protocols/
+├── ecosystem/
+├── host/
 └── public/
 ```
 
@@ -47,7 +49,11 @@ docs/
 - `plugins/`：插件开发、发布和接入文档。
 - `connectors/`：音乐连接器开发、发布和接入文档。
 - `protocols/`：DancePlugin 与 MusicConnect 协议说明。
+- `ecosystem/`：DancingStore、MusicStore、CLI、manifest 和发布 API。
+- `host/`：宿主公开边界与 Dev Bridge 协议。
 - `public/`：图标、静态附件以及确认后的 `CNAME`。
+
+API 参考页以各包根导出和精确源码提交为依据；宿主私有结构、兼容导出和当前实现缺口必须单独标注。
 
 ## 发布约束
 

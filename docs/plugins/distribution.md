@@ -1,11 +1,11 @@
 # 插件发布与升级
 
-每个实现位于独立 `DancePlugin-*` 仓库，构建为自包含 ESM，并默认导出插件实例或宿主加载器支持的构造形式。主仓不保存官方插件源码。
+每个实现位于独立 `DancePlugin-*` 仓库，构建为自包含 ESM，并默认导出插件实例或无参插件 class。主仓不保存官方插件源码。
 
 生产发布流程：
 
 1. 构建、测试独立实现并创建不可变 SemVer 制品；
-2. 计算 SRI 完整性摘要；
+2. 为新生产制品计算精确的 SHA-256 SRI；
 3. 在 `DancingStore` 提交 manifest；
 4. Store 校验协议兼容范围、能力、权限、HTTPS 制品与镜像；
 5. 宿主发现更高版本后展示版本及新增权限；
@@ -13,8 +13,10 @@
 
 插件 manifest v1 包含身份、发布者、仓库、许可证、兼容范围、`distribution`、能力、权限、状态与时间信息。国内外镜像使用固定版本 URL；声明镜像时必须提供完整性摘要。
 
+DancingStore 1.0.0 的 schema 为兼容旧记录，在没有镜像时仍允许缺少 integrity；这不代表旧记录满足最新生产安全政策。新投稿和升级都应提供 SHA-256，宿主也可能拒绝缺少完整性信息的生产安装。
+
 ::: warning Dev Bridge 不是发布入口
 `dancingmusic dev` 只用于本机测试。注入实现必须显示“测试”标识、仅在当前会话生效，不能覆盖正式安装记录。
 :::
 
-参见 [DancingStore / MusicStore](/ecosystem/stores) 与 [CLI](/ecosystem/cli)。
+参见 [DancingStore API](/ecosystem/dancing-store-api)、[`dancingmusic.json`](/ecosystem/cli-manifest) 与 [CLI](/ecosystem/cli)。

@@ -26,8 +26,16 @@ export default defineConfig({
     siteTitle: 'DancingMusic',
     nav: [
       { text: '指南', link: '/guide/' },
-      { text: '插件 SDK', link: '/plugins/sdk' },
-      { text: '连接器 SDK', link: '/connectors/sdk' },
+      {
+        text: 'API 参考',
+        items: [
+          { text: 'DancePlugin', link: '/plugins/api-reference' },
+          { text: 'MusicConnect', link: '/connectors/api-reference' },
+          { text: 'DancingStore', link: '/ecosystem/dancing-store-api' },
+          { text: 'MusicStore', link: '/ecosystem/music-store-api' },
+          { text: 'Dev Bridge', link: '/host/dev-bridge' }
+        ]
+      },
       { text: '生态与发布', link: '/ecosystem/' },
       { text: '宿主', link: '/host/' },
       { text: '协议', link: '/protocols/' }
@@ -45,11 +53,13 @@ export default defineConfig({
         text: '扩展开发',
         items: [
           { text: '插件总览', link: '/plugins/' },
-          { text: 'DancePlugin SDK', link: '/plugins/sdk' },
+          { text: 'DancePlugin 快速开始', link: '/plugins/sdk' },
+          { text: 'DancePlugin API', link: '/plugins/api-reference' },
           { text: '插件发布', link: '/plugins/distribution' },
           { text: '插件实现', link: '/plugins/implementations' },
           { text: '音乐连接器总览', link: '/connectors/' },
-          { text: 'MusicConnect SDK', link: '/connectors/sdk' },
+          { text: 'MusicConnect 快速开始', link: '/connectors/sdk' },
+          { text: 'MusicConnect API', link: '/connectors/api-reference' },
           { text: '平台适配策略', link: '/connectors/platforms' },
           { text: '连接器实现', link: '/connectors/implementations' },
           { text: '公开协议', link: '/protocols/' }
@@ -59,8 +69,11 @@ export default defineConfig({
         text: '生态与交付',
         items: [
           { text: 'Store 与 CLI', link: '/ecosystem/' },
-          { text: 'DancingStore / MusicStore', link: '/ecosystem/stores' },
-          { text: '开发者 CLI', link: '/ecosystem/cli' },
+          { text: 'Store 总览', link: '/ecosystem/stores' },
+          { text: 'DancingStore API', link: '/ecosystem/dancing-store-api' },
+          { text: 'MusicStore API', link: '/ecosystem/music-store-api' },
+          { text: 'dancingmusic.json', link: '/ecosystem/cli-manifest' },
+          { text: 'CLI 命令', link: '/ecosystem/cli' },
           { text: '实现目录', link: '/ecosystem/implementations' },
           { text: '发布与升级', link: '/ecosystem/releases' }
         ]
@@ -69,7 +82,7 @@ export default defineConfig({
         text: '宿主',
         items: [
           { text: '轻量宿主架构', link: '/host/' },
-          { text: 'Dev Bridge', link: '/host/dev-bridge' }
+          { text: 'Dev Bridge API', link: '/host/dev-bridge' }
         ]
       }
     ],

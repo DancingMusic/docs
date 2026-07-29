@@ -7,13 +7,17 @@
 | 平台 | 当前实现 | 登录 | 可用端 | 推荐后端 | 主要限制 |
 | --- | --- | --- | --- | --- | --- |
 | 网易云音乐 | `netease-cloud-music` | 无 | Web / Desktop | 自部署 NeteaseCloudMusicApi 兼容 HTTPS 网关 | 代表性社区项目已停止维护；不绑定公共实例 |
-| 网易云音乐 | `netease-cloud-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 官方窗口登录；当前提供账号摘要、我的歌单与曲库，不声明收藏写入 |
+| 网易云音乐 | `netease-cloud-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 目标能力为官方窗口登录、账号摘要、我的歌单与曲库；当前宿主尚未启用 |
 | QQ 音乐 | `qq-music` | 无 | Web / Desktop | 自部署 DancingMusic 标准网关 | 社区项目路由和许可证不同，连接器只依赖自己的稳定契约 |
-| QQ 音乐 | `qq-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 官方窗口扫码；可用播放地址、喜欢同步等能力受真实账号权益约束 |
+| QQ 音乐 | `qq-music-account` | 必需 | Desktop | 宿主拥有的官方会话适配器 | 目标能力为官方窗口扫码、账号播放与喜欢同步；当前宿主尚未启用 |
 | 酷狗音乐 | `kugou-music` | 无 | Web / Desktop | 自部署 DancingMusic 标准网关；商用优先官方开放平台 | 公开播放受版权、地区和会员限制 |
 | 汽水音乐 | 暂不上架 | — | — | 等待官方第三方 API/SDK | 不接入设备签名、CENC 解密或无许可证逆向代码 |
 | iTunes | `itunes` | 无 | Web / Desktop | Apple 官方公共 API | 仅官方试听片段 |
 | Spotify | `spotify` | 必需 | Web / Desktop | Spotify 官方 Web API | Token 短期有效，完整播放另需 Premium/Web Playback SDK |
+
+::: warning 当前宿主状态
+宿主 `main@1e6b4cb` 的登录 provider preset 表为空，账号连接器的 `cookieCapture` 会被拒绝；隔离 Worker 也没有注入受控官方请求上下文。QQ 音乐和网易云账号版的表格内容是目标架构，不是当前可用性承诺。
+:::
 
 ## 网关规则
 
@@ -25,7 +29,7 @@
 
 ## 账号实现何时拆仓
 
-只要账号能力会增加 Cookie、Token、扫码、收藏、会员播放或用户资料权限，就建立独立账号仓库。例如：
+只要账号能力会增加 Cookie、Token、扫码、收藏、受账号权益约束的播放或用户资料权限，就建立独立账号仓库。例如：
 
 ```text
 MusicConnect-QQMusic          -> qq-music          (anonymous)

@@ -8,4 +8,4 @@
 
 普通用户安装 QQ 音乐或网易云音乐时，请先阅读：[添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)。
 
-开发者继续阅读：[MusicConnect SDK](/connectors/sdk)、[平台适配策略](/connectors/platforms)、[官方连接器](/connectors/implementations)、[CLI 与 Dev 工具](/ecosystem/cli)。
+开发者继续阅读：[MusicConnect 快速开始](/connectors/sdk)、[完整 API 参考](/connectors/api-reference)、[平台适配策略](/connectors/platforms)、[MusicStore API](/ecosystem/music-store-api)、[CLI 与 Dev 工具](/ecosystem/cli)。

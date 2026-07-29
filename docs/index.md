@@ -15,12 +15,12 @@ hero:
 
 features:
   - title: 插件开发
-    details: 使用 DancePlugin 协议构建、测试和发布独立视觉插件。
-    link: /plugins/
+    details: 使用 DancePlugin 1.2.0 生命周期、节奏、宿主动作与歌词画布 API。
+    link: /plugins/api-reference
   - title: 音乐连接器
-    details: 使用 MusicConnect 协议接入音乐平台，并通过 MusicStore 分发。
-    link: /connectors/
-  - title: 协议与架构
-    details: 查看宿主、协议、Store 和独立实现之间的职责边界。
-    link: /protocols/
+    details: 使用 MusicConnect 0.4.0 接入目录、播放、登录、歌单和收藏同步。
+    link: /connectors/api-reference
+  - title: Store 与开发工具
+    details: 查看 DancingStore、MusicStore、实现清单与 Dev Bridge 的机器接口。
+    link: /ecosystem/
 ---
