@@ -70,8 +70,8 @@ export default class ExampleConnector implements MusicConnector {
 
 协议允许桌面宿主根据 `cookieCapture.provider` 选择宿主内置、受信任的登录 preset，在隔离 session 中打开官方页面并把 preset 允许的 Cookie 送回 `continue`。远端连接器携带的 URL、域名、Cookie 名、partition 和 warmup 字段不能扩展宿主 preset。Web 端受跨站限制，不应伪装成相同能力。
 
-::: danger 当前宿主尚未启用账号登录链路
-DancingMusic 宿主 `main@1e6b4cb` 的登录 provider preset 表为空，`cookieCapture` 请求会因 provider 不受支持而被拒绝；隔离 Worker 也尚未注入账号调用所需的 `MusicConnectorHostContext`。因此 QQ 音乐、网易云账号版在该提交上既不能完成官方窗口登录，也不能执行账号目录、播放或收藏调用。只有发行说明明确包含登录 preset 和 Worker 受控桥接两项修复的版本才能把账号版标记为可用。
+::: info 宿主版本能力
+支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐与网易云登录 preset，并通过受控 provider bridge 向隔离 Worker 暴露经过审核的 operation。连接器仍不能自定义登录 URL、Cookie 范围、redirect 或任意上游请求。旧版或未声明该能力的平台不承诺账号登录，应按 `unsupported/error` 安全降级。是否可以安装和启用仍以当前签名 Store 目录与发行说明为准；这里描述协议能力，不代表任一具体连接器已经上线。
 :::
 
 登录成功后的 `configPatch` 只能包含非敏感配置。宿主只把用户或受控登录窗口提交的敏感字段写入该安装的保险库，并通过该连接器的 `init()` 重新注入；连接器不能用 `configPatch` 传回凭据，也不接触其他连接器的凭据。退出登录、卸载或恢复默认会清除对应凭据。
@@ -90,4 +90,4 @@ DancingMusic 宿主 `main@1e6b4cb` 的登录 provider preset 表为空，`cookie
 
 完整字段、登录 action、播放权益和收藏同步类型见：[MusicConnect API 参考](/connectors/api-reference)。
 
-下一步：[API 参考](/connectors/api-reference) · [平台适配策略](/connectors/platforms) · [Store 发布](/ecosystem/stores)
+下一步：[API 参考](/connectors/api-reference) · [添加单连接器或自定义市场](/ecosystem/custom-sources) · [平台适配策略](/connectors/platforms) · [Store 发布](/ecosystem/stores)

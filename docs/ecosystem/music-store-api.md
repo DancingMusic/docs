@@ -25,6 +25,8 @@ https://dancingmusic.github.io/MusicStore/registry/connector-manifest.schema.jso
 
 这些地址用于开发、schema 发现和公开审计，不是生产宿主的官方信任根。生产宿主通过 `GET /v1/catalog/connectors/index.json` 获取 [StoreService](/ecosystem/official-store-service) 的 ES256 签名 envelope，并在 envelope、sequence、manifest 与制品 SHA-256 全部通过后才展示候选。
 
+普通用户使用 App 内置市场，不填写这个构建目录或 StoreService URL。开发者可以通过公开 HTTPS manifest 添加一个连接器，或通过公开 HTTPS `index.json` 添加第三方市场；GitHub 不是必需。第三方来源只保存在当前设备，详见：[自定义来源 API 与教程](/ecosystem/custom-sources)。
+
 目录 envelope：
 
 ```ts
@@ -158,6 +160,33 @@ interface ConnectorManifestDiscovery {
 
 `priority` 必须是 `0–100` 的整数。地域与优先级只影响推荐排序，不能用于自动安装、激活、授权或隐藏其他连接器。
 
+## 官方 catalog profile
+
+官方分发工作流另有一个经过评审的 catalog profile；它不是 0.6.1 包根 API，也不会原样进入公开 registry：
+
+```ts
+interface OfficialConnectorCatalogProfile {
+  $schema?: string
+  schemaVersion: 1
+  id: 'official-connectors'
+  entries: Array<
+    | { id: string; version: string; state: 'publish' }
+    | {
+        id: string
+        version: string
+        state: 'withdraw'
+        reason: string
+        at: string
+      }
+  >
+  updatedAt: string
+}
+```
+
+`publish` 不能携带 `reason/at`；`withdraw` 必须同时提供非空原因和 UTC 时间。profile 只提供经过审核的发布意图，StoreService 再通过私有 lifecycle 执行 publish、withdraw 或恢复，并为每次操作增加一次 sequence。公开签名 payload 只包含 active 连接器，不包含 profile、撤回条目或内部审计。
+
+`ConnectorManifest.status` 的 `active/deprecated/unlisted` 仍用于描述 Store 记录的发现和维护状态；只修改该字段不会替代官方 lifecycle 的 withdraw 操作。
+
 ## 校验 API
 
 ```ts
@@ -272,4 +301,4 @@ interface MusicOrder {
 }
 ```
 
-继续阅读：[Store 总览](/ecosystem/stores) · [MusicConnect API](/connectors/api-reference) · [实现 manifest](/ecosystem/cli-manifest)
+继续阅读：[Store 总览](/ecosystem/stores) · [MusicConnect API](/connectors/api-reference) · [自定义来源](/ecosystem/custom-sources) · [审核与撤回](/ecosystem/store-review) · [实现 manifest](/ecosystem/cli-manifest)

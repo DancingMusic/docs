@@ -47,6 +47,7 @@ export default defineConfig({
         items: [
           { text: '文档首页', link: '/' },
           { text: '指南', link: '/guide/' },
+          { text: '从 App 市场安装', link: '/guide/app-market' },
           { text: '添加 QQ / 网易云连接器', link: '/guide/qq-netease-connectors' }
         ]
       },
@@ -72,6 +73,8 @@ export default defineConfig({
           { text: 'Store 与 CLI', link: '/ecosystem/' },
           { text: 'Store 总览', link: '/ecosystem/stores' },
           { text: '官方 StoreService', link: '/ecosystem/official-store-service' },
+          { text: '添加自定义来源', link: '/ecosystem/custom-sources' },
+          { text: 'Store 审核与撤回', link: '/ecosystem/store-review' },
           { text: 'DancingStore API', link: '/ecosystem/dancing-store-api' },
           { text: 'MusicStore API', link: '/ecosystem/music-store-api' },
           { text: 'dancingmusic.json', link: '/ecosystem/cli-manifest' },

@@ -313,4 +313,8 @@ interface DanceStoreItem {
 - 插件当前运行在宿主 renderer JavaScript 上下文，可访问 DOM；只安装可信制品。
 - 插件不能直接导入宿主模块或 MusicConnect。
 
-继续阅读：[SDK 快速开始](/plugins/sdk) · [插件发布](/plugins/distribution) · [DancingStore API](/ecosystem/dancing-store-api)
+官方 Dance 市场使用 DancingStore manifest 和 StoreService 签名目录。旧 `PluginRegistry` 只用于第三方/兼容来源，不包含完整官方 provenance，也不能仅凭 `author`、URL 或同名 ID 获得官方身份。自定义条目必须固定 SemVer bundle URL，并提供 `checksumSha256`；缺少摘要的旧条目属于未签名侧载，不适合正式分发。
+
+插件当前与 renderer 共享 JavaScript 上下文，侧载风险高于隔离 Worker 中的音乐连接器。自定义源只应通过“设置 → 开发者”的受限流程添加，开发迭代优先使用仅 loopback、仅当前会话的 Dev Bridge。详见：[添加自定义来源](/ecosystem/custom-sources)。
+
+继续阅读：[SDK 快速开始](/plugins/sdk) · [插件发布](/plugins/distribution) · [DancingStore API](/ecosystem/dancing-store-api) · [自定义来源](/ecosystem/custom-sources)

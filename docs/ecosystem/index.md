@@ -12,6 +12,8 @@ Host 安装包 → Release（GitHub + Gitee）→ 应用升级
 
 - [Store 的职责与 manifest](/ecosystem/stores)
 - [官方 StoreService](/ecosystem/official-store-service)
+- [添加单实现与自定义 Store 源](/ecosystem/custom-sources)
+- [Store 审核、上架与撤回](/ecosystem/store-review)
 - [DancingStore API](/ecosystem/dancing-store-api)
 - [MusicStore API](/ecosystem/music-store-api)
 - [`dancingmusic.json` 参考](/ecosystem/cli-manifest)

@@ -14,6 +14,8 @@
 
 官方目录发布先从私有 Git 固定版本读取制品，校验 SHA-256，再预热 CloudBase Static Hosting 内容寻址缓存，最后原子切换稳定目录。连接器单制品不超过 5 MiB，Dancing 插件单制品不超过 10 MiB；Source Map、符号、源码归档和其他大文件只保留在私有 Git 冷源。详见：[官方 StoreService](/ecosystem/official-store-service)。
 
+开发者自定义来源不经过这条官方发布链，只保存在当前设备；安装与更新风险见：[自定义来源](/ecosystem/custom-sources)。官方实现的上架、下架、恢复和紧急撤销见：[Store 审核流程](/ecosystem/store-review)。
+
 Dev Bridge 与正式升级完全隔离；loopback bundle 永远不能成为发布候选。
 
 ## 私有诊断

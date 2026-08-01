@@ -173,3 +173,5 @@ dancingmusic submit --dry-run
 - Dev Bridge URL 是否包含 `/events`。
 
 成功创建 PR 只代表投稿完成，仍需 Store CI 和维护者审核。
+
+通过审核后还要完成制品预热、StoreService 签名发布和 App 市场验收，才算正式上架。常规下架、恢复和紧急撤销流程见：[Store 审核、上架与撤回](/ecosystem/store-review)。不准备投稿官方 Store 时，可以发布公开 HTTPS manifest/index 并让测试用户按 [自定义来源](/ecosystem/custom-sources) 添加；这条路径不会获得官方标记。

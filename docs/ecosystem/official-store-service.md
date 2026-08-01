@@ -46,7 +46,7 @@ interface OfficialStoreEnvelope<TRegistry> {
 - `payloadKind` 必须与端点绑定：连接器端点为 `connectors`，插件端点为 `plugins`；
 - `sequence` 是对应官方源严格递增的正安全整数；
 - `issuedAt` 与 `expiresAt` 使用 UTC ISO 8601，且后者必须晚于前者；
-- `payload` 是经过官方 profile 筛选、并已把制品地址重写为 `/v1/artifacts/...` 的原始 Store registry 对象，不增加 `officialProfile`、`channel` 或其他传输 wrapper；
+- `payload` 是私有 catalog lifecycle 生成、并已把制品地址重写为 `/v1/artifacts/...` 的 active Store registry 对象，不增加 `officialProfile`、`channel`、撤回记录或其他传输 wrapper；
 - `signature` 是无填充 base64url 编码的 64 字节 IEEE-P1363 `R || S`，不是 ASN.1 DER。
 
 签名时先删除 `signature` 字段，再对其余完整对象生成确定性 canonical JSON：对象 key 按字典序排列，数组保持原顺序，字符串与有限数字使用 JSON 编码。最终对 canonical JSON 的 UTF-8 字节执行 ES256 签名。`schemaVersion`、算法、key ID、payload kind、sequence、时间与 payload 因此被一起认证。
@@ -56,6 +56,34 @@ interface OfficialStoreEnvelope<TRegistry> {
 空官方 profile 是合法且明确的发布状态，表示当前没有任何官方推荐或预装实现。profile 在 Store 构建阶段已经被解析，因此公开 envelope 不包含 `officialProfile` 字段；对应 payload 的 `connectors: []` 或 `plugins: []` 就是有效空目录。
 
 宿主必须继续保留已安装的本地实现并允许用户添加第三方源，不得自动补入历史预置项。空 profile 不能伪造 `defaultPluginId`，也不能被转换成带默认项的旧 `OfficialDefaultsProfile`。
+
+## 官方 profile 与私有 lifecycle
+
+DancingStore 和 MusicStore 的官方 catalog profile 是经过代码评审的发布输入，条目统一使用 `publish/withdraw`：
+
+```ts
+type OfficialCatalogEntry =
+  | { id: string; version: string; state: 'publish' }
+  | {
+      id: string
+      version: string
+      state: 'withdraw'
+      reason: string
+      at: string
+    }
+```
+
+`publish` 不得携带 `reason/at`；`withdraw` 必须携带非空原因和 UTC 时间。MusicStore profile 使用数字 `schemaVersion: 1` 与 ID `official-connectors`，DancingStore profile 使用字符串 `schemaVersion: "1"` 与 ID `official-plugins`。
+
+profile 表达 Store 侧审核后的期望状态，StoreService 受保护分支中的 `config/catalog-lifecycle.json` 才是实际发布控制面。私有 lifecycle 保存活动或撤回状态、固定的 Store source snapshot、制品导入信息、actor、reason、时间和审计事件；这些内部字段不得进入公开静态目录、客户端或普通日志。
+
+生命周期规则如下：
+
+- 首次 publish 必须绑定已审核 Store source；恢复发布可复用仍在保留期内的 source snapshot，或使用新的已审核输入；
+- 同一 ID 发布新版本时，旧活动版本自动撤回；
+- withdraw 必须记录 actor、reason 和 at；
+- 每次 publish 或 withdraw 都让 lifecycle sequence 恰好增加一次，并追加私有审计事件；
+- 公开 payload 只投影 `status: active` 的记录，不包含 withdrawals、source snapshot 或审计历史。
 
 ## 宿主校验顺序
 
@@ -114,12 +142,12 @@ CloudBase Static Hosting（内容寻址公开缓存）
 
 正式发布由受保护 CI 执行：
 
-1. 固定 Store 提交和两个 Store 的发布输入；
+1. 固定 Store 提交、经过评审的官方 catalog profile，以及 StoreService 受保护分支中的私有 lifecycle；
 2. 构建 registry，并执行 Store schema、唯一 ID、版本、权限和 URL 校验；
 3. 从私有 Git 的固定 Release、Package 或 LFS object 读取制品；
 4. 计算并比对 manifest 中的 SHA-256 SRI；
 5. 上传到新的内容寻址 Static Hosting 路径，再从公开缓存回读验摘要；
-6. 将官方 profile 解析为 Store registry payload；空 profile 生成空 `connectors` 或 `plugins` 数组；
+6. 对 profile 的 publish/withdraw 意图执行私有 lifecycle 操作；每个操作只增加一次 sequence，并把 active 条目投影成 Store registry payload；
 7. 使用受保护的 ES256 发布密钥签名；
 8. 在同一 staging 目录生成两个 envelope 与全部制品；两个目录都成功后才原子替换完整输出目录；
 9. 从官方 endpoint 回读，完成签名、schema、sequence、registry 与制品抽样验证。
@@ -155,9 +183,11 @@ Source Map、调试符号、源码包、演示视频和其他大文件不进入�
 
 ### 撤回
 
-撤回实现时，Store 先把 manifest 标为 `withdrawn`、`deprecated` 或 `unlisted`（以对应 Store schema 为准），再发布更高 sequence 的目录。撤回只阻止新的发现、安装或升级，不应静默删除用户本地数据。需要阻止运行的安全事件必须通过宿主安全策略单独处理。
+撤回实现时，Store profile 为精确 ID 与版本提交带 `reason/at` 的 `state: withdraw`，受保护流程再以明确 actor 执行 lifecycle withdraw。该操作将 sequence 增加一次；下一个公开 payload 只包含剩余 active 条目，不公开撤回原因、actor 或审计记录。旧 manifest 的 `withdrawn/deprecated/unlisted` 可以继续表达实现维护状态，但不能替代 lifecycle 操作。
 
-内容寻址制品默认保留，以便审计和现有安装验证；若法律或安全原因必须删除，目录应先撤回并发布，之后再清理缓存与冷源，并记录不可公开的运维审计信息。
+撤回只阻止新的发现、安装或升级，不应静默删除用户本地数据。需要阻止运行的安全事件必须通过宿主安全策略单独处理。
+
+预热缓存默认在撤回后保留 30 天，以便审计和现有安装验证。清理 planner 只列出超过保留期、处于 withdrawn 且未被任何 active 条目引用的缓存 key；它本身不删除数据。物理删除是单独的受保护运维或 CI 步骤。若法律或安全原因还必须删除冷源，应先完成目录撤回，再按审计流程分别清理缓存和私有 Git 制品。
 
 ### 灾备
 
@@ -174,3 +204,5 @@ Source Map、调试符号、源码包、演示视频和其他大文件不进入�
 即使第三方源复用相同 envelope、通过 ES256 验签，或包含官方 Store 中同名 ID，也不得显示为“官方”。官方身份只由宿主固定的官方 origin 与 signing key profile 共同确定。安装第三方实现前，宿主仍需展示发布者、权限、账号要求、签名状态和制品摘要。
 
 继续阅读：[Store 总览](/ecosystem/stores) · [DancingStore API](/ecosystem/dancing-store-api) · [MusicStore API](/ecosystem/music-store-api) · [发布与升级](/ecosystem/releases)
+
+用户安装入口见：[从 App 市场安装](/guide/app-market)。开发者来源与侧载边界见：[添加自定义来源](/ecosystem/custom-sources)。维护者流程见：[Store 审核与撤回](/ecosystem/store-review)。

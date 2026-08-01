@@ -30,6 +30,8 @@ https://raw.githubusercontent.com/DancingMusic/DancingStore/main/dist/registry.j
 
 该地址不是生产宿主的官方信任根。生产宿主通过 `GET /v1/catalog/plugins/index.json` 获取 [StoreService](/ecosystem/official-store-service) 的 ES256 签名 envelope；其中每个生产制品 URL 必须固定版本并指向已验摘要的内容寻址缓存。
 
+普通用户使用 App 内置 Dance 市场，不填写目录 URL。旧 `PluginRegistry` 自定义源仅属于开发者兼容工作流，不能宣称拥有官方 StoreService provenance，见：[自定义来源与侧载](/ecosystem/custom-sources)。
+
 ## Schema 常量
 
 包根导出三个字符串字面量常量，适合生成文件和调用方避免手写版本号：
@@ -211,7 +213,34 @@ interface ManifestValidationResult {
 }
 ```
 
-## 官方默认 profile
+## 官方 catalog profile
+
+官方分发工作流使用独立于 legacy defaults 的 catalog profile；它不会原样进入公开 registry：
+
+```ts
+interface OfficialPluginCatalogProfile {
+  $schema?: string
+  schemaVersion: '1'
+  id: 'official-plugins'
+  entries: Array<
+    | { id: string; version: string; state: 'publish' }
+    | {
+        id: string
+        version: string
+        state: 'withdraw'
+        reason: string
+        at: string
+      }
+  >
+  updatedAt: string
+}
+```
+
+`publish` 不能携带 `reason/at`；`withdraw` 必须同时提供非空原因和 UTC 时间。profile 是评审后的期望状态，StoreService 私有 lifecycle 才执行 publish、withdraw 和恢复，并为每次操作增加一次 sequence。公开签名 payload 只包含 active 插件，不包含 profile、撤回条目或内部审计。
+
+`PluginManifest.status` 的 `published/deprecated/withdrawn` 继续描述 Store 记录的发布或维护状态；只修改该字段不会替代官方 lifecycle 的 withdraw 操作。
+
+## Legacy 官方默认 profile
 
 ```ts
 interface OfficialDefaultPlugin {
@@ -251,7 +280,7 @@ interface OfficialDefaultsProfile {
 `assertOfficialDefaultsProfile()` 不是完整的 JSON Schema 校验器：1.0.0 当前不检查 profile 的 `schemaVersion/id/channel/revision/updatedAt`，也不检查条目的 `installMode/updatePolicy`。不可信输入应先通过 `official-defaults.schema.json`，再调用该函数做 Registry 交叉校验。
 :::
 
-StoreService 在构建签名目录前解析官方 profile，不把 `officialProfile` 或 `defaultPluginId` 加入公开 envelope。空 profile 会生成 payload 中 `plugins: []` 的合法空目录，不得触发宿主恢复历史默认插件。
+`OfficialDefaultsProfile` 是历史默认组合模型，不等同于新的 `official-plugins` catalog profile。StoreService 不把任何 profile 或 `defaultPluginId` 加入公开 envelope；没有 active lifecycle 条目时，payload 中 `plugins: []` 是合法空目录，不得触发宿主恢复历史默认插件。
 
 ## Registry 结构
 
@@ -265,4 +294,4 @@ interface PluginRegistryIndex {
 
 Registry 不包含实现源码、凭据、订单或授权记录。`DancePluginConfig.price` 只是协议兼容字段，新插件应使用 `0`；DancingStore 没有商品、支付或订单 API。
 
-继续阅读：[Store 总览](/ecosystem/stores) · [DancePlugin API](/plugins/api-reference) · [实现 manifest](/ecosystem/cli-manifest)
+继续阅读：[Store 总览](/ecosystem/stores) · [DancePlugin API](/plugins/api-reference) · [自定义来源](/ecosystem/custom-sources) · [审核与撤回](/ecosystem/store-review) · [实现 manifest](/ecosystem/cli-manifest)

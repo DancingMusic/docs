@@ -400,13 +400,8 @@ interface MusicConnectorHostContext {
 - 缺少方法或 operation 不受支持时，连接器可以安全 reject；登录流程可返回 `status: 'error'` 和不含秘密的说明；
 - 该能力不是通用网络代理，也不能转发到用户配置的匿名网关。
 
-::: danger 当前宿主兼容性
-DancingMusic 宿主 `main@1e6b4cb` 还没有启用完整账号链路：
-
-- 登录 provider preset 表为空，所有 `cookieCapture` 请求都会因 provider 不受支持而被拒绝，QQ 音乐和网易云的官方登录窗口无法打开；
-- 隔离 Worker 仍只调用 `init(config)`，没有把 `MusicConnectorHostContext` 注入账号连接器，`officialProviderRequest` 账号目录、播放和收藏调用链不可用。
-
-只有发行说明明确包含登录 preset 和 Worker 受控桥接两项修复的宿主版本，才能把账号登录及这项 API 标记为可用。
+::: info 宿主版本能力
+支持账号渠道的桌面宿主版本注册 host-owned QQ 音乐/网易云登录 preset，并通过受控 provider bridge 将审核 operation 暴露给隔离 Worker。连接器仍不能提供任意 URL、Cookie 范围或请求策略。旧版或未声明能力的平台必须按方法缺失或 operation 不支持处理，不承诺账号登录。具体连接器是否已上线、可安装和可用，以当前签名 Store 目录与发行说明为准。
 :::
 
 ## 错误与空结果
@@ -427,4 +422,16 @@ DancingMusic 宿主 `main@1e6b4cb` 还没有启用完整账号链路：
 - 登录、退出、卸载和恢复默认时，凭据生命周期由宿主负责。
 - 公开 Pages 和文档示例不得接收真实 Cookie、Token 或密码。
 
-继续阅读：[SDK 快速开始](/connectors/sdk) · [MusicStore API](/ecosystem/music-store-api) · [平台适配策略](/connectors/platforms)
+## Store 来源与侧载
+
+实现 MusicConnect 接口只证明运行时形状，不证明发布者或制品可信：
+
+- 官方连接器由 App 内置 StoreService endpoint 提供，必须同时通过 ES256 envelope、固定 `keyId`、sequence、MusicStore manifest 和 artifact SHA-256 校验；
+- 单个第三方连接器使用公开 HTTPS manifest，两步检查结果绑定精确输入；输入改变后必须重新检查；
+- 第三方市场使用公开 HTTPS `index.json`，保存市场不会自动安装数组中的连接器；
+- GitHub 不是协议要求。repository、manifest、index 和 artifact 可以位于其他公开 HTTPS 服务，但版本与字节必须不可变，并提供精确 SHA-256；
+- 第三方账号型实现和缺少上游摘要的实现需要额外确认，且不会获得官方来源身份。
+
+协议允许宿主在兼容侧载中首次下载后本地固定摘要，但这不能替代发布者提供 SHA-256，也不满足官方准入。完整教程见：[添加单连接器与自定义 Store 源](/ecosystem/custom-sources)。
+
+继续阅读：[SDK 快速开始](/connectors/sdk) · [MusicStore API](/ecosystem/music-store-api) · [自定义来源](/ecosystem/custom-sources) · [平台适配策略](/connectors/platforms)

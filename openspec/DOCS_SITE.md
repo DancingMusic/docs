@@ -23,6 +23,8 @@ This repository is the single source of public documentation for DancingMusic an
 - `protocols`: public protocol documentation.
 - `ecosystem`: DancingStore、MusicStore、CLI、manifest 与发布 API。
 - `ecosystem/official-store-service`: 官方 StoreService 的签名目录、制品缓存、发布与灾备边界。
+- `ecosystem/custom-sources`: 单实现侧载、第三方 Store 源及其本机信任边界。
+- `ecosystem/store-review`: 官方审核、上架、下架、恢复与紧急撤销流程。
 - `host`: 宿主公开边界和 Dev Bridge 开发协议；不公开私有运行时模块。
 - Secrets, credentials, private organization material and implementation source are forbidden.
 - Public connector pages document the host-owned credential vault and
@@ -55,6 +57,13 @@ This repository is the single source of public documentation for DancingMusic an
   content-addressed `/v1/artifacts/...` paths. They MUST NOT describe the
   envelope as JWS JSON Serialization or add transport fields around the Store
   registry payload.
+- End-user guides MUST direct users to the built-in App markets for official
+  connectors and plugins; manual source configuration is a developer or
+  third-party workflow and MUST NOT be presented as an official prerequisite.
+- Custom-source documentation MUST distinguish account access, upstream
+  integrity, local digest pinning, unsigned side-loading and official review.
+  Product copy examples stay provider-neutral; named music platforms belong
+  only in explicit tutorial/reference sections.
 
 ## Deployment policy
 

@@ -19,4 +19,6 @@ DancingStore 1.0.0 的 schema 为兼容旧记录，在没有镜像时仍允许�
 `dancingmusic dev` 只用于本机测试。注入实现必须显示“测试”标识、仅在当前会话生效，不能覆盖正式安装记录。
 :::
 
-参见 [DancingStore API](/ecosystem/dancing-store-api)、[`dancingmusic.json`](/ecosystem/cli-manifest) 与 [CLI](/ecosystem/cli)。
+普通用户直接在 App Dance 市场安装官方插件，不需要填写官方源。第三方 registry 或远程 bundle 只通过“设置 → 开发者”的受限流程添加，不会获得官方签名身份；由于插件与 renderer 共享 JavaScript 上下文，发布者必须提供不可变版本、SHA-256、协议兼容和完整权限清单。详见：[自定义来源与侧载](/ecosystem/custom-sources)。
+
+参见 [DancingStore API](/ecosystem/dancing-store-api)、[`dancingmusic.json`](/ecosystem/cli-manifest)、[Store 审核流程](/ecosystem/store-review) 与 [CLI](/ecosystem/cli)。
