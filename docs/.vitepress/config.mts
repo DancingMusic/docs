@@ -26,6 +26,7 @@ export default defineConfig({
     siteTitle: 'DancingMusic',
     nav: [
       { text: '指南', link: '/guide/' },
+      { text: 'AI 开发', link: '/guide/ai-development' },
       {
         text: 'API 参考',
         items: [
@@ -47,6 +48,7 @@ export default defineConfig({
         items: [
           { text: '文档首页', link: '/' },
           { text: '指南', link: '/guide/' },
+          { text: '使用 AI 一键开发', link: '/guide/ai-development' },
           { text: '从 App 市场安装', link: '/guide/app-market' },
           { text: '添加 QQ / 网易云连接器', link: '/guide/qq-netease-connectors' }
         ]

@@ -10,6 +10,9 @@ hero:
       text: 开始阅读
       link: /guide/
     - theme: alt
+      text: 交给 AI 开发
+      link: /guide/ai-development
+    - theme: alt
       text: GitHub 组织
       link: https://github.com/DancingMusic
 
@@ -26,4 +29,7 @@ features:
   - title: 上传自定义扩展
     details: 发布单个连接器、自定义连接器市场或第三方 Dance 插件源。
     link: /ecosystem/custom-sources
+  - title: AI 辅助开发
+    details: 从任意文档页复制完整开发提示词，带上目标仓、架构边界和验收要求。
+    link: /guide/ai-development
 ---

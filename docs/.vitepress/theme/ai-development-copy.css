@@ -1,0 +1,93 @@
+.ai-copy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 30px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 24%, var(--vp-c-border));
+  border-radius: 14px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--vp-c-brand-1) 8%, transparent), transparent 62%), color-mix(in srgb, var(--vp-c-bg-alt) 92%, transparent);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--vp-c-brand-1) 6%, transparent);
+}
+
+.ai-copy__intro,
+.ai-copy__actions,
+.ai-copy__primary,
+.ai-copy__toggle { display: flex; align-items: center; }
+.ai-copy__intro { min-width: 0; gap: 10px; }
+.ai-copy__intro > span:last-child { display: grid; min-width: 0; }
+.ai-copy__intro strong { color: var(--vp-c-text-1); font-size: .86rem; line-height: 1.35; }
+.ai-copy__intro small { overflow: hidden; color: var(--vp-c-text-2); font-size: .72rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+
+.ai-copy__mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: white;
+  background: linear-gradient(145deg, var(--vp-c-brand-1), color-mix(in srgb, var(--vp-c-brand-1) 68%, #7c3aed));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--vp-c-brand-1) 24%, transparent);
+}
+
+.ai-copy svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ai-copy__mark svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.ai-copy__actions { position: relative; flex: 0 0 auto; }
+.ai-copy button { font: inherit; cursor: pointer; }
+
+.ai-copy__primary,
+.ai-copy__toggle {
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 42%, transparent);
+  color: white;
+  background: var(--vp-c-brand-1);
+}
+
+.ai-copy__primary { gap: 7px; padding: 0 12px; border-radius: 10px 0 0 10px; font-size: .78rem; font-weight: 680; }
+.ai-copy__toggle { justify-content: center; width: 34px; padding: 0; border-left-color: color-mix(in srgb, white 28%, transparent); border-radius: 0 10px 10px 0; }
+.ai-copy__toggle svg { width: 16px; height: 16px; }
+.ai-copy__primary:hover,
+.ai-copy__toggle:hover { background: var(--vp-c-brand-2); }
+.ai-copy__primary:focus-visible,
+.ai-copy__toggle:focus-visible,
+.ai-copy__menu button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+
+.ai-copy__menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  right: 0;
+  display: grid;
+  width: min(310px, calc(100vw - 40px));
+  padding: 6px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--vp-c-bg-alt) 96%, transparent);
+  box-shadow: 0 18px 48px color-mix(in srgb, #000 22%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.ai-copy__menu button { display: grid; gap: 2px; padding: 10px 11px; border: 0; border-radius: 9px; color: var(--vp-c-text-1); text-align: left; background: transparent; }
+.ai-copy__menu button:hover { background: var(--vp-c-bg-soft); }
+.ai-copy__menu strong { font-size: .8rem; line-height: 1.4; }
+.ai-copy__menu span { color: var(--vp-c-text-2); font-size: .7rem; line-height: 1.45; }
+.ai-copy__status { position: absolute; top: calc(100% + 6px); right: 2px; color: var(--vp-c-text-2); font-size: .68rem; line-height: 1.4; }
+
+@media (max-width: 640px) {
+  .ai-copy { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px; }
+  .ai-copy__actions { width: 100%; }
+  .ai-copy__primary { justify-content: center; flex: 1; }
+  .ai-copy__menu { right: 0; left: 0; width: 100%; }
+  .ai-copy__status { position: static; min-height: .95rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-copy__primary,
+  .ai-copy__toggle,
+  .ai-copy__menu button { transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+  .ai-copy__primary:active,
+  .ai-copy__toggle:active { transform: translateY(1px); }
+}

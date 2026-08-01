@@ -1,7 +1,7 @@
 # DancingMusic Documentation Site
 
 - Status: authoritative
-- Updated: 2026-08-01
+- Updated: 2026-08-02
 
 ## Ownership
 
@@ -85,6 +85,31 @@ This repository is the single source of public documentation for DancingMusic an
   integrity, local digest pinning, unsigned side-loading and official review.
   Product copy examples stay provider-neutral; named music platforms belong
   only in explicit tutorial/reference sections.
+
+## AI-assisted development copy
+
+- Every ordinary documentation page exposes an AI development toolbar before
+  the article. The default action copies one structured prompt containing the
+  public page URL, docs source path, inferred owning repository/domain, project
+  boundary reminders, verification expectations and the rendered article text.
+- The toolbar also offers explicit actions to copy only the page context or the
+  canonical page link. Copying is always a user gesture with visible success or
+  failure feedback and keyboard-accessible menu behavior.
+- AI target hints are advisory routing metadata, not authorization to edit a
+  repository. The generated prompt MUST require the receiving agent to read the
+  target repository's `AGENTS.md` and OpenSpec, inspect current Git state and
+  resolve ownership before changing code.
+- Public documentation may describe capabilities that are Proposed or not yet
+  deployed. The generated prompt MUST tell the receiving agent to verify current
+  implementation and maturity evidence instead of treating prose as runtime
+  proof.
+- The feature is clipboard-only. It MUST NOT send page content, selection,
+  cookies, account state, local storage, referrers or clipboard data to an AI or
+  third-party endpoint. Opening an AI provider with a prefilled prompt requires
+  a separate future privacy review and explicit user confirmation.
+- Copied content is derived only from the public article and public route
+  metadata. Navigation, hidden DOM, browser storage and environment values are
+  excluded. Pages may opt out through `aiCopy: false` frontmatter.
 
 ## Deployment policy
 
