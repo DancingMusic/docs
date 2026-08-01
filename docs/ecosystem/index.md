@@ -6,10 +6,12 @@ DancingMusic 把协议、实现、发现和运行时拆开维护：
 DancePlugin-* → DancePlugin → DancingStore → DancingMusic Host
 MusicConnect-* → MusicConnect → MusicStore → DancingMusic Host
 开发者项目 → CLI 校验/提交 ────────────────┘
+                         StoreService → 签名目录与制品缓存 ─┘
 Host 安装包 → Release（GitHub + Gitee）→ 应用升级
 ```
 
 - [Store 的职责与 manifest](/ecosystem/stores)
+- [官方 StoreService](/ecosystem/official-store-service)
 - [DancingStore API](/ecosystem/dancing-store-api)
 - [MusicStore API](/ecosystem/music-store-api)
 - [`dancingmusic.json` 参考](/ecosystem/cli-manifest)

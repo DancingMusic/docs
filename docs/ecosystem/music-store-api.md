@@ -16,12 +16,14 @@ npm install github:DancingMusic/MusicStore#eff3fcffaab9113038c18f25c0a05c38160d9
 export const CONNECTOR_MANIFEST_SCHEMA_VERSION = 1
 ```
 
-## 机器目录
+## Store 构建目录
 
 ```text
 https://dancingmusic.github.io/MusicStore/registry/index.json
 https://dancingmusic.github.io/MusicStore/registry/connector-manifest.schema.json
 ```
+
+这些地址用于开发、schema 发现和公开审计，不是生产宿主的官方信任根。生产宿主通过 `GET /v1/catalog/connectors/index.json` 获取 [StoreService](/ecosystem/official-store-service) 的 ES256 签名 envelope，并在 envelope、sequence、manifest 与制品 SHA-256 全部通过后才展示候选。
 
 目录 envelope：
 

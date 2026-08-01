@@ -1,7 +1,7 @@
 # DancingMusic Documentation Site
 
 - Status: authoritative
-- Updated: 2026-07-30
+- Updated: 2026-08-01
 
 ## Ownership
 
@@ -22,6 +22,7 @@ This repository is the single source of public documentation for DancingMusic an
 - `connectors`: MusicConnect implementation and distribution documentation.
 - `protocols`: public protocol documentation.
 - `ecosystem`: DancingStore、MusicStore、CLI、manifest 与发布 API。
+- `ecosystem/official-store-service`: 官方 StoreService 的签名目录、制品缓存、发布与灾备边界。
 - `host`: 宿主公开边界和 Dev Bridge 开发协议；不公开私有运行时模块。
 - Secrets, credentials, private organization material and implementation source are forbidden.
 - Public connector pages document the host-owned credential vault and
@@ -43,6 +44,17 @@ This repository is the single source of public documentation for DancingMusic an
 - Store machine endpoints, manifest schemas, validation errors, security
   boundaries and known compatibility behavior are documented without copying
   implementation source into this repository.
+- Official StoreService documentation MUST distinguish the Store repositories
+  (review facts), the signed catalog service (distribution), CloudBase Static
+  Hosting (content-addressed cache) and private Git hosting (artifact source of
+  truth). It MUST NOT expose private Git locations or credentials.
+- A cryptographically valid third-party source remains third-party. Only the
+  pinned official origin and approved signing keys may identify a source as the
+  official profile; an empty official profile is a valid, intentional state.
+- StoreService API examples MUST use the implemented flat ES256 envelope and
+  content-addressed `/v1/artifacts/...` paths. They MUST NOT describe the
+  envelope as JWS JSON Serialization or add transport fields around the Store
+  registry payload.
 
 ## Deployment policy
 

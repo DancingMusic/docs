@@ -1,0 +1,176 @@
+# 官方 StoreService
+
+官方 StoreService 为 DancingMusic 宿主提供稳定、可验证的插件和音乐连接器目录。它是 **分发与缓存层**，不替代 DancingStore、MusicStore 的审核事实源，也不保存实现源码。
+
+## 对外契约
+
+官方源提供两个目录端点：
+
+```text
+GET /v1/catalog/plugins/index.json
+GET /v1/catalog/connectors/index.json
+```
+
+生产宿主从发布配置获得官方 HTTPS origin，并把上面的相对路径拼接到该 origin。文档、插件或连接器不得硬编码尚未发布的域名，也不得根据仓库地址猜测目录地址。
+
+两个端点都返回同一种 ES256 扁平签名 envelope；`payload` 分别直接承载 DancingStore 插件 registry 或 MusicStore 连接器 registry。响应应支持 `ETag`、`If-None-Match` 与 `Cache-Control`，但 HTTP 缓存不能替代签名、有效期和防回滚校验。
+
+目录中的官方制品 URL 必须使用同源内容寻址路径：
+
+```text
+GET /v1/artifacts/connectors/{id}/{version}/{sha256Hex}/index.js
+GET /v1/artifacts/plugins/{id}/{version}/{sha256Hex}/index.js
+```
+
+`sha256Hex` 是 manifest 中 SHA-256 SRI 对应的 64 位小写十六进制摘要。URL 不得携带查询参数、凭据或私有 Git 定位信息。
+
+## ES256 扁平 envelope
+
+传输结构是普通 JSON 对象，不是 JWS JSON Serialization：
+
+```ts
+interface OfficialStoreEnvelope<TRegistry> {
+  schemaVersion: 1
+  algorithm: 'ES256'
+  keyId: string
+  payloadKind: 'connectors' | 'plugins'
+  sequence: number
+  issuedAt: string
+  expiresAt: string
+  payload: TRegistry
+  signature: string
+}
+```
+
+- `algorithm` 固定为 `ES256`，使用 P-256 与 SHA-256；
+- `payloadKind` 必须与端点绑定：连接器端点为 `connectors`，插件端点为 `plugins`；
+- `sequence` 是对应官方源严格递增的正安全整数；
+- `issuedAt` 与 `expiresAt` 使用 UTC ISO 8601，且后者必须晚于前者；
+- `payload` 是经过官方 profile 筛选、并已把制品地址重写为 `/v1/artifacts/...` 的原始 Store registry 对象，不增加 `officialProfile`、`channel` 或其他传输 wrapper；
+- `signature` 是无填充 base64url 编码的 64 字节 IEEE-P1363 `R || S`，不是 ASN.1 DER。
+
+签名时先删除 `signature` 字段，再对其余完整对象生成确定性 canonical JSON：对象 key 按字典序排列，数组保持原顺序，字符串与有限数字使用 JSON 编码。最终对 canonical JSON 的 UTF-8 字节执行 ES256 签名。`schemaVersion`、算法、key ID、payload kind、sequence、时间与 payload 因此被一起认证。
+
+### 空官方 profile
+
+空官方 profile 是合法且明确的发布状态，表示当前没有任何官方推荐或预装实现。profile 在 Store 构建阶段已经被解析，因此公开 envelope 不包含 `officialProfile` 字段；对应 payload 的 `connectors: []` 或 `plugins: []` 就是有效空目录。
+
+宿主必须继续保留已安装的本地实现并允许用户添加第三方源，不得自动补入历史预置项。空 profile 不能伪造 `defaultPluginId`，也不能被转换成带默认项的旧 `OfficialDefaultsProfile`。
+
+## 宿主校验顺序
+
+宿主消费目录时依次执行：
+
+1. 仅接受发布配置中明确允许的 HTTPS origin；
+2. 严格校验 envelope 字段，拒绝未知字段、非 `ES256`、不匹配的 `payloadKind` 或未固定的 `keyId`；
+3. 删除 `signature`，用相同 canonical JSON 规则重建 UTF-8 签名字节，并使用固定的 P-256 公钥验证 IEEE-P1363 签名；
+4. 对 `payload` 执行对应 Store registry envelope 和逐项 manifest 校验；
+5. 拒绝已经过期或生成时间明显在未来的 payload；
+6. 对比本地已接受的最高 `sequence`，默认拒绝回退；
+7. 验证每个制品 URL 与目录同源，并精确匹配 `/v1/artifacts/{kind}/{id}/{version}/{sha256Hex}/index.js`；
+8. 下载制品后校验 manifest 声明的 SHA-256 SRI，再进入 prepare/activate 流程。
+
+校验失败时继续使用仍在有效期内、签名有效且不低于已接受 sequence 的最后成功目录。没有安全缓存时，目录状态应显示不可用；宿主不能降级到未签名 JSON，也不能拼接 Git 下载地址。
+
+## 存储与分发边界
+
+```text
+DancingStore / MusicStore
+        │ CI 构建、schema 校验
+        ▼
+私有 Git Release / Package / LFS（制品事实源）
+        │ CI 按固定版本读取
+        │ SHA-256 回读验证
+        ▼
+CloudBase Static Hosting（内容寻址公开缓存）
+        │
+        ├── v1/artifacts/plugins/{id}/{version}/{sha256}/index.js
+        └── v1/artifacts/connectors/{id}/{version}/{sha256}/index.js
+```
+
+- manifest 和 registry 仍由对应 Store 仓库审核和生成；
+- 大文件、源码归档和历史版本由私有 Git Release、Package Registry 或 Git LFS 管理；
+- CloudBase Static Hosting 只保存已经批准、可公开下载的精确制品和目录缓存；
+- 私有 Git 项目路径、原始下载 URL、部署令牌和访问凭据不得写入 manifest、envelope、日志或客户端；
+- 内容寻址路径中的 SHA-256 必须对应实际字节，已发布路径不可覆盖；
+- Static Hosting 不充当动态鉴权代理。未预热或校验失败的制品不得进入官方目录。
+
+私有 Git 是制品事实源，Static Hosting 是可重建缓存。删除缓存不会改变已审核版本；重新预热必须从固定 tag、release asset、package version 或 LFS object 读取同一字节并再次验 SHA-256。
+
+### 内部导入 API
+
+当前服务端提供两个动态运维接口，它们不是宿主 Store 源：
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /health` | 返回最小服务存活状态 |
+| `POST /internal/v1/artifacts/import` | 从允许列表中的私有 GitHub 仓库导入数字 Release asset ID |
+
+导入接口只接受 JSON 中的 `kind`、`artifactId`、`version`、`owner`、`repository`、正整数 `releaseAssetId` 和预期 `sha256`，不接受任意下载 URL。它要求内部 bearer 鉴权、限制请求体，并校验仓库与每次重定向的 HTTPS hostname、字节上限和最终 SHA-256。鉴权错误和日志不得暴露任何已配置凭据。
+
+导入字节先写入不可猜测的 Cloud Storage staging key，成功后提升到内容寻址 final key，最后才把元数据写入 NoSQL；失败时清理 staging，且不能发布元数据。当前 HTTP importer 只实现私有 GitHub Release asset。Package Registry 与 LFS 可以作为冷源策略，但必须由受保护 CI 的专用 adapter 预热，不能伪装成该接口已支持的输入。
+
+## CI 发布流程
+
+正式发布由受保护 CI 执行：
+
+1. 固定 Store 提交和两个 Store 的发布输入；
+2. 构建 registry，并执行 Store schema、唯一 ID、版本、权限和 URL 校验；
+3. 从私有 Git 的固定 Release、Package 或 LFS object 读取制品；
+4. 计算并比对 manifest 中的 SHA-256 SRI；
+5. 上传到新的内容寻址 Static Hosting 路径，再从公开缓存回读验摘要；
+6. 将官方 profile 解析为 Store registry payload；空 profile 生成空 `connectors` 或 `plugins` 数组；
+7. 使用受保护的 ES256 发布密钥签名；
+8. 在同一 staging 目录生成两个 envelope 与全部制品；两个目录都成功后才原子替换完整输出目录；
+9. 从官方 endpoint 回读，完成签名、schema、sequence、registry 与制品抽样验证。
+
+任何步骤失败都不得替换当前输出。插件和连接器 envelope 独立验签，但构建和静态发布是一个原子批次；其中一个失败时两个稳定 endpoint 都保持上一批次。
+
+### 体积上限
+
+官方缓存接收的单个可执行 ESM 制品上限为：
+
+| 类型 | 上限 |
+| --- | --- |
+| 音乐连接器 | 5 MiB |
+| Dancing 插件 | 10 MiB |
+
+Source Map、调试符号、源码包、演示视频和其他大文件不进入官方可执行缓存，继续留在私有 Git 冷源。超过上限的实现必须拆分或优化，不能通过重定向或分片绕过审核。
+
+## 密钥轮换
+
+- 宿主信任集可同时包含当前 key 和下一把 key；`keyId` 只用于选 key，不增加信任；
+- 新 key 必须通过旧 key 签名的宿主发布配置或应用版本分发，不能由目录响应自行声明为可信；
+- 轮换期间先发布包含双 key 信任集的宿主，再让 CI 使用新 key 签名；
+- 观察窗口结束且旧目录全部过期后，才从后续宿主版本移除旧 key；
+- 签名私钥只存在于受保护的 CI/密钥管理环境，不进入仓库、Static Hosting 或客户端。
+
+私钥疑似泄露时立即停止发布、撤销对应 CI 权限、使用已预置的应急 key 提升 sequence 重新签名，并发布宿主安全更新移除受影响 key。
+
+## 防回滚、撤回与灾备
+
+### 防回滚
+
+宿主按官方源分别持久化最高已接受 sequence。较低 sequence 即使签名和有效期合法，也必须拒绝。灾备切换不能重置 sequence；恢复发布必须使用更大的值。
+
+### 撤回
+
+撤回实现时，Store 先把 manifest 标为 `withdrawn`、`deprecated` 或 `unlisted`（以对应 Store schema 为准），再发布更高 sequence 的目录。撤回只阻止新的发现、安装或升级，不应静默删除用户本地数据。需要阻止运行的安全事件必须通过宿主安全策略单独处理。
+
+内容寻址制品默认保留，以便审计和现有安装验证；若法律或安全原因必须删除，目录应先撤回并发布，之后再清理缓存与冷源，并记录不可公开的运维审计信息。
+
+### 灾备
+
+- Store Git 历史、私有 Git 制品和发布 sequence 台账分别备份；
+- Static Hosting 可从固定制品和摘要完整重建，不是唯一备份；
+- 灾备 origin 必须由受签名保护的宿主发布配置启用，不能由目录响应任意跳转；
+- 切换后保持相同 payload、签名、内容寻址路径和单调 sequence；
+- 定期执行回源、缓存重建、envelope 验签和稳定输出回滚演练。
+
+## 第三方源
+
+用户可以添加符合 Store/连接器/插件协议的第三方源，不要求它位于 GitHub，也不要求由官方审核。第三方源必须使用独立 origin、独立信任 key 和清晰的来源标识。
+
+即使第三方源复用相同 envelope、通过 ES256 验签，或包含官方 Store 中同名 ID，也不得显示为“官方”。官方身份只由宿主固定的官方 origin 与 signing key profile 共同确定。安装第三方实现前，宿主仍需展示发布者、权限、账号要求、签名状态和制品摘要。
+
+继续阅读：[Store 总览](/ecosystem/stores) · [DancingStore API](/ecosystem/dancing-store-api) · [MusicStore API](/ecosystem/music-store-api) · [发布与升级](/ecosystem/releases)

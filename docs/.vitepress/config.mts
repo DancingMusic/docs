@@ -33,6 +33,7 @@ export default defineConfig({
           { text: 'MusicConnect', link: '/connectors/api-reference' },
           { text: 'DancingStore', link: '/ecosystem/dancing-store-api' },
           { text: 'MusicStore', link: '/ecosystem/music-store-api' },
+          { text: '官方 StoreService', link: '/ecosystem/official-store-service' },
           { text: 'Dev Bridge', link: '/host/dev-bridge' }
         ]
       },
@@ -70,6 +71,7 @@ export default defineConfig({
         items: [
           { text: 'Store 与 CLI', link: '/ecosystem/' },
           { text: 'Store 总览', link: '/ecosystem/stores' },
+          { text: '官方 StoreService', link: '/ecosystem/official-store-service' },
           { text: 'DancingStore API', link: '/ecosystem/dancing-store-api' },
           { text: 'MusicStore API', link: '/ecosystem/music-store-api' },
           { text: 'dancingmusic.json', link: '/ecosystem/cli-manifest' },

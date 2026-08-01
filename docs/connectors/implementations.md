@@ -1,4 +1,6 @@
-# 官方连接器实现
+# 连接器实现快照
+
+本页记录 MusicStore 已知实现，便于协议开发和兼容性核对。进入 Store 仓库或使用 DancingMusic 组织命名空间不自动获得“官方”身份；实时可安装状态和来源身份必须以宿主验签后的目录为准。
 
 | 实现 | 变体 | 平台 | 数据源与边界 |
 | --- | --- | --- | --- |
@@ -13,7 +15,7 @@
 | [Audius](https://github.com/DancingMusic/MusicConnect-Audius) | 匿名 | Web / Desktop | Audius 官方只读 API；免配置搜索、趋势歌单、封面和流媒体 |
 | [Spotify](https://github.com/DancingMusic/MusicConnect-Spotify) | 账号 | Web / Desktop | 官方 Spotify Web API；短期 Token 或可信 Token 端点，预览 URL 可能为空 |
 
-所有正式连接器都通过 MusicStore 发布不可变 SemVer 制品和 SHA-256 SRI。主仓安装前验证摘要，升级失败时保留旧实现。需要自部署网关的连接器安装后必须先填写网关地址。
+通过正式审核的连接器使用不可变 SemVer 制品和 SHA-256 SRI。宿主安装前验证来源 envelope 与制品摘要，升级失败时保留旧实现。需要自部署网关的连接器安装后必须先填写网关地址。
 
 ::: warning 当前账号实现不可用
 宿主 `main@1e6b4cb` 尚未注册 QQ 音乐和网易云登录 preset，也未向隔离 Worker 注入受控官方请求上下文。表中的账号能力描述的是连接器契约与目标交互，不代表该宿主提交已经可登录或调用账号 API。
@@ -28,7 +30,7 @@
 | `netease-cloud-music` | `0.5.3` | `>=0.2.0` |
 | `netease-cloud-music-account` | `0.3.1` | `>=0.4.0` |
 
-以上快照来自 MusicStore `main@eff3fcf`。实时可安装版本以 [MusicStore 机器目录](https://dancingmusic.github.io/MusicStore/registry/index.json) 为准。
+以上快照来自 MusicStore `main@eff3fcf`，不代表当前官方 profile。实时可安装版本以宿主已验签的 [StoreService 连接器目录](/ecosystem/official-store-service) 或用户明确添加的第三方源为准。
 
 QQ 音乐与网易云音乐的具体安装、匿名网关配置和桌面账号登录步骤见：[添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)。
 

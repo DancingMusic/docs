@@ -10,7 +10,9 @@
 
 ## 实现升级
 
-插件与连接器从各自 Store 获取候选，执行：版本与兼容检查 → 权限差异确认 → 下载与 integrity 校验 → prepare → 原子 activate/persist → 失败 rollback。
+插件与连接器从官方 StoreService 签名目录或用户明确添加的第三方源获取候选，执行：来源与 envelope 验签 → sequence 防回滚 → 版本与兼容检查 → 权限差异确认 → 下载与 integrity 校验 → prepare → 原子 activate/persist → 失败 rollback。
+
+官方目录发布先从私有 Git 固定版本读取制品，校验 SHA-256，再预热 CloudBase Static Hosting 内容寻址缓存，最后原子切换稳定目录。连接器单制品不超过 5 MiB，Dancing 插件单制品不超过 10 MiB；Source Map、符号、源码归档和其他大文件只保留在私有 Git 冷源。详见：[官方 StoreService](/ecosystem/official-store-service)。
 
 Dev Bridge 与正式升级完全隔离；loopback bundle 永远不能成为发布候选。
 

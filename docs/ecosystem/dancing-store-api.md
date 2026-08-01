@@ -22,13 +22,13 @@ npm install github:DancingMusic/DancingStore#074500c0ba44ea117c5886fae0cb7111fdf
 
 `official-defaults.json` 是构建产物，不保证存在于 Git 仓库的原始 `dist/` 路径。通过包子路径或本地构建消费，不要拼接一个未经发布的 raw URL。
 
-实时插件目录可读取：
+Store 仓库的开发/审计目录可读取：
 
 ```text
 https://raw.githubusercontent.com/DancingMusic/DancingStore/main/dist/registry.json
 ```
 
-目录本身是可更新的发现入口；其中每个生产制品 URL 必须固定版本。
+该地址不是生产宿主的官方信任根。生产宿主通过 `GET /v1/catalog/plugins/index.json` 获取 [StoreService](/ecosystem/official-store-service) 的 ES256 签名 envelope；其中每个生产制品 URL 必须固定版本并指向已验摘要的内容寻址缓存。
 
 ## Schema 常量
 
@@ -250,6 +250,8 @@ interface OfficialDefaultsProfile {
 ::: warning 当前断言范围
 `assertOfficialDefaultsProfile()` 不是完整的 JSON Schema 校验器：1.0.0 当前不检查 profile 的 `schemaVersion/id/channel/revision/updatedAt`，也不检查条目的 `installMode/updatePolicy`。不可信输入应先通过 `official-defaults.schema.json`，再调用该函数做 Registry 交叉校验。
 :::
+
+StoreService 在构建签名目录前解析官方 profile，不把 `officialProfile` 或 `defaultPluginId` 加入公开 envelope。空 profile 会生成 payload 中 `plugins: []` 的合法空目录，不得触发宿主恢复历史默认插件。
 
 ## Registry 结构
 

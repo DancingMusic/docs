@@ -23,7 +23,7 @@ QQ 音乐和网易云音乐都提供两个独立实现：
 
 ## 从音乐库快速安装
 
-这是添加官方连接器的最短路径：
+这是从已配置来源添加连接器的最短路径：
 
 1. 打开 DancingMusic 的音乐面板。
 2. 点击音乐库顶部的当前渠道头像或名称，打开“切换音乐渠道”列表。
@@ -46,7 +46,7 @@ QQ 音乐和网易云音乐都提供两个独立实现：
 4. 点击“安装”。账号版安装后再点击“完成设置”。
 5. 需要切换渠道时，点击“设为当前”。
 
-右上角的“创建”菜单用于创建连接器项目或添加第三方 MusicStore 市场，不是安装上述四个官方连接器的入口。
+右上角的“创建”菜单用于创建连接器项目或添加符合协议的 Store 源。来源是否官方由宿主固定的 origin 和 signing key profile 共同确定，不能根据连接器名称或仓库组织推断。
 
 ## 配置匿名版网关
 
@@ -126,7 +126,7 @@ DancingMusic 可以同时查询已安装的数据源。每首歌旁边会显示 
 
 ## 相关文档
 
-- [官方连接器实现](/connectors/implementations)
+- [连接器实现快照](/connectors/implementations)
 - [音乐平台适配策略](/connectors/platforms)
 - [MusicConnect 连接器协议](/connectors/sdk)
 - [DancingStore 与 MusicStore](/ecosystem/stores)
