@@ -72,6 +72,7 @@ export default defineConfig({
         items: [
           { text: 'Store 与 CLI', link: '/ecosystem/' },
           { text: 'Store 总览', link: '/ecosystem/stores' },
+          { text: '账号登录与发布', link: '/ecosystem/account-publishing' },
           { text: '官方 StoreService', link: '/ecosystem/official-store-service' },
           { text: '开发者上传与自定义源', link: '/ecosystem/custom-sources' },
           { text: 'Store 审核与撤回', link: '/ecosystem/store-review' },

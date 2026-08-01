@@ -12,12 +12,55 @@ HTTPS，并按用途叠加不同的应用层保护：
 | 官方目录 `GET /v1/catalog/**` | 公开只读 | ES256 签名 envelope | 固定 origin、公钥、`keyId`、时间与 sequence |
 | 内容寻址制品 `GET /v1/artifacts/**` | 公开只读 | manifest SHA-256 + 不可变路径 | 路径摘要与下载字节同时匹配 |
 | 健康检查 `GET /health` | 最小公开状态 | 不返回配置、版本细节或秘密 | 仅用于存活探测 |
+| CLI 登录、资料、上传与投稿 `/v1/**` | 账号受保护 | DancingMusic token + 临时 ECDH/HKDF 会话 + AES-256-GCM | scope、ownership、时间窗、nonce、AEAD 与业务状态全部通过 |
 | 内部导入及后续运维写接口 | 受保护 | Bearer + AES-256-GCM 请求/响应加密 | 鉴权、时间窗、nonce 与 AEAD 全部通过 |
 
 公开目录和公开制品不能依赖 App 内置的共享解密密钥：一旦把同一对称密钥分发给
 所有客户端，它就不再是秘密。公开读取的正确安全模型是 HTTPS 保护传输、ES256
 证明目录发布者身份、SHA-256 固定制品字节。内部写接口不面向 App，除 HTTPS 外
-还必须使用下面的应用层加密契约。
+还必须使用下面的应用层加密契约。公开 CLI 不能持有内部预共享 AES key，开发者
+账号接口使用独立的临时会话契约。
+
+## 开发者账号与发布 API
+
+账号 API 把区域账号提供者与公开 CLI 会话隔离。浏览器 PKCE 或设备码审批只向 CLI
+返回一次性 authorization code；StoreService 再签发短期、受 audience/scope 约束的
+access token 和每次使用都轮换的 opaque refresh token。服务端只保存 refresh token
+的摘要；检测到旧 refresh token 被复用时撤销整个 token family。
+
+开发者接口按职责分组：
+
+```text
+POST /v1/auth/device/authorize
+POST /v1/auth/device/inspect
+POST /v1/auth/device/approve
+POST /v1/auth/token
+POST /v1/auth/whoami
+POST /v1/auth/revoke
+POST /v1/uploads/prepare
+POST /v1/uploads/{id}/chunks/{index}
+POST /v1/uploads/{id}/complete
+POST /v1/submissions/publish
+POST /v1/submissions/status
+```
+
+具体部署可以把制品分块直接写入私有 staging，并由校验 worker 处理；API 不接受可变
+或带凭据的任意 artifact URL。投稿必须引用已经完成摘要与协议校验的 upload id。
+普通账号只能创建 `pending_review`，不能调用批准、签名发布或官方身份写入。
+
+### 开发者会话加密
+
+CLI 从固定 HTTPS origin 取得带签名的服务端加密公钥，并为当前会话生成临时密钥。
+双方通过 ECDH 与 HKDF-SHA-256 派生方向独立的 AES-256-GCM key。envelope 至少绑定
+协议版本、server key id、session id、timestamp、nonce、HTTP method 与规范化 path；
+响应还绑定 status 和原请求 nonce。服务端在所有实例共享的存储中原子 claim nonce，
+重放或 claim 失败均在业务处理前失败关闭。
+
+上传分块使用一次性内容密钥和由 upload id、chunk index 派生的唯一 nonce/AAD；服务端
+必须拒绝缺块、重复块、乱序覆盖、超限字节和组装后摘要不符。会话 key、内容 key、
+access/refresh token、账号提供者 token 与解密明文不得进入 URL、manifest 或普通日志。
+
+这套协议和下面的内部预共享 AES 契约使用不同 key、audience、路由与权限，不能互换。
 
 ## 对外只读契约
 

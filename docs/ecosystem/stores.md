@@ -40,7 +40,7 @@ Store manifest 的 `active/deprecated/unlisted` 或 `published/deprecated/withdr
 
 ## 投稿与消费
 
-开发者通过 CLI 生成标准记录并向所属 Store 提交 PR，不需要安装 `gh`。宿主只从显式 Store adapter 获取候选版本；没有目录数据时显示不可用，不拼装或猜测下载地址。
+开发者通过 DancingMusic 账号登录 CLI，完成本地校验、加密上传并创建待审核投稿；GitHub PR 是独立的兼容通道且不需要安装 `gh`。两条路径进入同一审核流水线。宿主只从显式 Store adapter 获取候选版本；没有目录数据时显示不可用，不拼装或猜测下载地址。
 
 普通用户直接使用 App 内置市场，不需要复制官方目录 URL。开发者安装单个连接器、添加第三方市场或受限插件源时，使用 [自定义来源流程](/ecosystem/custom-sources)；通过协议检查不代表官方审核。官方准入和状态变更见：[Store 审核、上架与撤回](/ecosystem/store-review)。
 

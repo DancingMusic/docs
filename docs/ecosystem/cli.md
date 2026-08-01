@@ -1,177 +1,127 @@
 # DancingMusic CLI
 
-<span class="sdk-badge">@dancingmusic/cli · 0.2.0</span>
+<span class="sdk-badge">@dancingmusic/cli · 0.3.0</span>
 
-CLI 面向独立插件和连接器开发者，提供 manifest 校验、Store 记录预览、GitHub 投稿和本机 Dev Bridge。它不承载宿主或实现运行时代码，也不要求安装 `gh`。
+CLI 面向独立插件和连接器开发者，提供 manifest 校验、DancingMusic 账号登录、加密
+制品上传、审核投稿、旧 GitHub PR 投稿和本机 Dev Bridge。它不承载宿主或实现运行时，
+也不要求安装 `gh`。
 
-## 安装
+## 安装与服务配置
 
-要求 Node.js 20 或更高版本。当前从经过核对的完整提交安装：
+要求 Node.js 20 或更高版本。发布正式版本前，请从经过核对的完整提交安装：
 
 ```bash
-npm install --global github:DancingMusic/CLI#4fae14b6af32a5791e0d85cc2557299c75b56b0a
+npm install --global github:DancingMusic/CLI#<verified-commit>
 dancingmusic --version
 ```
 
-两个可执行名等价：
-
-```text
-dancingmusic
-dmusic
-```
-
-## 五分钟检查
-
-在包含 `dancingmusic.json` 的实现仓根目录执行：
+`dancingmusic` 与 `dmusic` 两个可执行名等价。账号发布还必须由官方发行配置提供
+StoreService HTTPS origin、签名 key id 和用于固定 discovery 信任根的 ES256 公钥：
 
 ```bash
-dancingmusic validate
-dancingmusic manifest
-dancingmusic doctor
-dancingmusic submit --dry-run
+export DANCINGMUSIC_STORE_ORIGIN='https://store.example.com'
+export DANCINGMUSIC_STORE_SIGNING_KEY_ID='production-key-id'
+export DANCINGMUSIC_STORE_SIGNING_JWK='{"kty":"EC","crv":"P-256","x":"...","y":"..."}'
 ```
 
-完整字段和两个可校验示例见 [`dancingmusic.json` 参考](/ecosystem/cli-manifest)。
+这些值不是私钥，但必须来自可信发行渠道，不能根据服务器响应临时改写。CLI 不内置
+服务端私钥、内部 AES key、账号提供者 token 或私有 Git 凭据。
+
+## 推荐发布流程
+
+在包含 schema v2 `dancingmusic.json` 的实现仓根目录执行：
+
+```bash
+dancingmusic login
+dancingmusic whoami
+dancingmusic validate
+dancingmusic manifest
+dancingmusic publish --dry-run
+dancingmusic publish --yes
+dancingmusic status <submission-id>
+```
+
+`login` 启动 DancingMusic Device Flow＋PKCE，并打开服务端原样返回的 HTTPS 审批
+地址。App 先展示请求的 CLI 客户端与 scope，用户完成已有账号登录后还必须明确批准；
+CLI 不接收账号密码或 CloudBase/Firebase 等区域提供者 token。
+
+`publish --yes` 会读取本地制品、计算 SHA-256、加密分块上传、让服务端再次校验，
+随后创建 `pending_review` 投稿。它不会立即出现在 App 市场。机器校验、人工审核和
+受保护签名发布是独立后续状态；普通账号不能自行写入 publisher 或 official 身份。
 
 ## 命令参考
 
-| 命令 | 选项 | 行为 |
+| 命令 | 常用选项 | 行为 |
 | --- | --- | --- |
-| `validate` | `--json` | 校验 CLI implementation-v1 清单；可输出机器 JSON |
-| `manifest` | `--write` | 预览规范化 Store 记录；可写入本地预览文件 |
-| `doctor` | — | 输出 Node、manifest、GitHub 登录和目标 Store 状态 |
-| `auth login` | — | 启动 GitHub Device Flow |
-| `auth status` | — | 检查当前进程是否有可用 Token |
-| `auth logout` | — | 删除系统凭据库中的 Token |
-| `submit` | `--dry-run`、`--yes` | 预览或创建 Store 投稿 PR |
+| `validate` | `--json` | 校验 implementation v1/v2 清单 |
+| `manifest` | `--write` | 预览规范化 Store 记录或账号投稿草稿 |
+| `doctor` | — | 检查 Node、manifest、账号配置与 GitHub 凭据状态 |
+| `login` | — | 通过 DancingMusic Device Flow 登录 |
+| `whoami` | `--json` | 远程验证并显示当前发布身份 |
+| `logout` | `--all` | 撤销当前会话或该账号全部 CLI 会话 |
+| `upload` | `--artifact`、`--json` | 上传并校验本地制品，返回 upload id |
+| `publish` | `--artifact`、`--upload-id`、`--notes`、`--dry-run`、`--yes`、`--json` | 上传或复用已验证 upload，并提交审核 |
+| `status <submission-id>` | `--json` | 查询投稿审核/发布状态 |
+| `github login/status/logout/submit` | `submit` 支持 `--dry-run`、`--yes` | 旧 GitHub PR 投稿流程 |
 | `dev` | `--artifact`、`--port`、`--watch`、`--build` | 启动本机 Dev Bridge |
 
-### `manifest --write`
+命令成功退出码为 `0`，清单校验失败为 `1`，参数、确认、网络或外部操作失败为 `2`。
 
-根据 kind 写入：
+## 会话与加密边界
 
-```text
-.plugin-store-record.json
-.connector-store-record.json
-```
+`whoami` 每次向 StoreService 验证会话，不能仅凭本地 token 存在就报告成功。短期
+access token 与轮换 refresh token 按 StoreService origin 隔离，优先放入操作系统
+凭据库；没有安全凭据库时不会写入普通文件。`DANCINGMUSIC_TOKEN` 仅作为当前进程
+的 CI 输入。
 
-命令使用“仅新建”模式，不会覆盖已有文件。
+CLI 先验证签名 discovery，再为每个 JSON 请求生成 P-256 临时密钥，使用 ECDH、
+HKDF-SHA-256 和 AES-256-GCM 保护请求与响应，并把 method、path、status、时间与
+nonce 绑定到 AAD。制品 chunk 与 ACK 使用一次性 upload 内容密钥。HTTPS 仍是必需
+传输层，应用层 AEAD 不替代 TLS。
 
-### 退出码
+## 上传约束
 
-| 退出码 | 含义 |
-| --- | --- |
-| `0` | 成功 |
-| `1` | `validate` 或 `doctor` 的清单校验失败 |
-| `2` | 命令异常、参数错误、缺少确认或外部操作失败 |
+`upload` 和自动上传会：
 
-## GitHub 登录
+- 只读取项目根目录内的普通文件，拒绝逃逸 symlink、目录和读取中变化的制品；
+- 限制连接器 5 MiB、插件 10 MiB；
+- 校验清单已有 SRI 时必须与实际字节一致；
+- 按服务端声明的 chunk 大小加密上传，并在 complete 后要求 `validated`；
+- 使用幂等键安全重试 prepare、complete 与 submission。
 
-`auth login` 直接使用 GitHub Device Flow，请求公开仓库投稿所需的 `public_repo` 权限。
-
-先设置组织 OAuth App 的公开 client ID：
-
-```bash
-export DANCINGMUSIC_GITHUB_CLIENT_ID='公开的 OAuth App client id'
-dancingmusic auth login
-```
-
-client ID 不是秘密，但必须来自可信的 DancingMusic OAuth App。不要把用户 Token 写入项目文件。
-
-Token 来源顺序：
-
-1. 当前进程的 `DANCINGMUSIC_GITHUB_TOKEN`；
-2. 可用时由可选依赖 `keytar` 读取系统凭据库。
-
-如果 `keytar` 不可用，Device Flow 可以完成，但新 Token 不会持久化；CLI 会提示安装可选依赖，或只为当前进程设置 `DANCINGMUSIC_GITHUB_TOKEN`。
-
-## 投稿
+可以先单独上传再投稿：
 
 ```bash
-dancingmusic submit --dry-run
-dancingmusic submit --yes
+dancingmusic upload --json
+dancingmusic publish --upload-id <validated-upload-id> --yes
 ```
 
-`--dry-run` 只显示记录，不修改 GitHub。`--yes` 会：
+## 旧 GitHub PR 流程
 
-1. 根据 kind 选择 DancingStore 或 MusicStore；
-2. 通过 GitHub REST 创建或复用 fork；
-3. 创建 `submit/<kind>-<id>-<version>` 分支；
-4. 写入一条规范化 Registry 记录；
-5. 创建 Pull Request。
+schema v1 继续支持旧 Store PR 投稿：
 
-Token 不进入 Git remote URL，PR 不上传实现源码。已有同分支开放 PR 时会复用；同名分支存在但没有开放 PR 时，需要清理投稿分支或提升版本后再提交。
+```bash
+export DANCINGMUSIC_GITHUB_CLIENT_ID='可信 OAuth App 的公开 client id'
+dancingmusic github login
+dancingmusic github submit --dry-run
+dancingmusic github submit --yes
+```
 
-::: warning 当前更新限制
-CLI 0.2.0 的 `submit --yes` 主要面向新增记录，尚未完整读取并保留既有 Store 记录的审核元数据。更新已存在的实现记录时，当前使用目标 Store 的手工 PR 流程。
-:::
-
-`dancingmusic validate` 是本地预检，不等于 Store 最终审核。目标 Store CI 还会检查枚举、ID、镜像、权限、协议范围和生成索引。
+GitHub token 与 DancingMusic 账号会话使用不同凭据槽，不能互换。旧 `auth ...` 和
+顶层 `submit` 暂时作为带警告的兼容别名。schema v1 中项目自报的 publisher 只用于
+旧记录展示，不能获得账号身份或官方身份。
 
 ## Dev Bridge
 
 ```bash
-# 默认制品 dist/index.js，默认端口 17373
 dancingmusic dev
-
-# 启动前构建，并在文件变化后串行重建
 dancingmusic dev --watch --build
-
-# 指定项目内制品；端口 0 表示自动选择可用端口
 dancingmusic dev --artifact dist/plugin.js --port 0
 ```
 
-`--build` 会先执行一次当前项目的 `scripts.build`；与 `--watch` 一起使用时，每次有效变化后重新构建并广播。CLI 只执行当前项目的本地构建脚本，不下载或执行远程制品。
+Bridge 仅监听 loopback，提供 `/artifact`、`/manifest`、`/health` 和
+`ws://127.0.0.1:PORT/events`。源码宿主需显式设置 `VITE_DANCINGMUSIC_DEV_BRIDGE=1`；
+打包桌面端需使用 `--enable-local-dev-bridge`。它是当前会话的测试入口，不进入 Store、
+正式安装记录或生产升级通道。完整协议见 [Dev Bridge API](/host/dev-bridge)。
 
-源码宿主显式开启：
-
-```bash
-VITE_DANCINGMUSIC_DEV_BRIDGE=1 pnpm dev
-```
-
-打包桌面版应启动这次构建的明确二进制，避免命中 `/Applications` 中的旧副本：
-
-```bash
-"/absolute/path/to/DancingMusic.app/Contents/MacOS/DancingMusic" \
-  --enable-local-dev-bridge
-```
-
-非默认端口：
-
-```bash
-DancingMusic \
-  --enable-local-dev-bridge \
-  --local-dev-bridge-url=ws://127.0.0.1:17374/events
-```
-
-WebSocket URL 必须是 loopback 且路径为 `/events`。
-
-::: danger 测试专用
-Dev Bridge 注入的插件和连接器必须显示“测试”标识，仅在当前会话存在，不进入 Store、正式安装记录或生产升级通道。Web Release 不支持该入口。
-:::
-
-完整 HTTP/WebSocket 协议、诊断字段和错误响应见 [Dev Bridge API](/host/dev-bridge)。
-
-## 排查
-
-先运行：
-
-```bash
-dancingmusic doctor
-dancingmusic validate --json
-dancingmusic submit --dry-run
-```
-
-常见检查：
-
-- artifact URL 是否固定当前版本，而不是 `main/master/latest`；
-- 连接器是否提供 SHA-256 SRI；
-- 插件许可证是否声明 `commercialUse`；
-- kind 与协议包是否匹配；
-- 账号连接器是否声明 `login`、required auth 和 account 权限；
-- 镜像是否分发相同字节；
-- Dev Bridge URL 是否包含 `/events`。
-
-成功创建 PR 只代表投稿完成，仍需 Store CI 和维护者审核。
-
-通过审核后还要完成制品预热、StoreService 签名发布和 App 市场验收，才算正式上架。常规下架、恢复和紧急撤销流程见：[Store 审核、上架与撤回](/ecosystem/store-review)。不准备投稿官方 Store 时，可以发布公开 HTTPS manifest/index 并让测试用户按 [自定义来源](/ecosystem/custom-sources) 添加；这条路径不会获得官方标记。
+继续阅读：[`dancingmusic.json` v2](/ecosystem/cli-manifest) · [账号登录与发布](/ecosystem/account-publishing) · [Store 审核与撤回](/ecosystem/store-review)

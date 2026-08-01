@@ -5,7 +5,7 @@ DancingStore 和 MusicStore 是官方审核事实源，StoreService 只负责把
 ## 首次审核与上架
 
 1. **开发者预检**：构建自包含 ESM，运行协议/契约测试，生成固定 SemVer 制品和 SHA-256。
-2. **提交 Store**：通过 CLI 或目标 Store PR 提交 manifest，不上传实现源码或凭据。
+2. **提交 Store**：通过已登录的 CLI 加密上传不可变可执行制品并创建 `pending_review` 投稿，或使用兼容 Store PR 提交 manifest；两条路径都不上传实现源码或凭据。
 3. **机器审核**：CI 校验 schema、唯一 ID、版本、协议范围、平台、capabilities、permissions、许可证、HTTPS 和摘要格式。
 4. **制品审核**：从固定版本下载，核对体积与 SHA-256，拒绝重定向到可变版本、凭据 URL、额外网络来源或与 manifest 不一致的字节。
 5. **人工审核**：维护者检查来源、许可证、权限最小化、账号流程、内容合规、用户文案和风险提示。账号型实现需要额外检查凭据隔离和宿主登录边界。
@@ -15,6 +15,10 @@ DancingStore 和 MusicStore 是官方审核事实源，StoreService 只负责把
 9. **App 验收**：在市场检查展示、安装、权限确认、更新、卸载和离线恢复；账号型实现还需完成受支持平台的真实授权测试。
 
 任一步骤失败都不能推进官方目录。连接器上限为 5 MiB，Dancing 插件上限为 10 MiB。
+
+发布人资料由账号服务注入，不接受 manifest 自报的账号 ID、验证状态或官方状态。
+`pending_review`、`approved` 与 `published` 是不同状态；审核批准不等于 HTTP 请求已
+直接修改签名目录，最终发布只能由受保护 operator/CI 完成。
 
 ## 更新已有实现
 

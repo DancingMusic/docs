@@ -1,97 +1,82 @@
 # `dancingmusic.json` 参考
 
-`dancingmusic.json` 是插件或连接器实现仓提交给 CLI 的项目清单。CLI 读取它生成 DancingStore 或 MusicStore 投稿记录；它不是宿主运行时配置。
+`dancingmusic.json` 是插件或连接器实现仓交给 CLI 的项目清单，不是宿主运行时配置。
+本页对应 CLI 0.3.0 的账号直传 schema v2。旧 GitHub PR 工作流仍可读取 schema v1。
 
-本页对应 CLI 0.2.0、`main@4fae14b6af32a5791e0d85cc2557299c75b56b0a`。
-
-::: warning 当前不支持 `$schema`
-CLI 的 implementation-v1 schema 设置了 `additionalProperties: false`，但当前没有声明 `$schema` 字段。把 `$schema` 写进 `dancingmusic.json` 会导致 `dancingmusic validate` 失败。编辑器可以单独关联 schema；在 CLI 修复前不要把 `$schema` 放进文件。
-:::
-
-## 公共字段
+## v2 公共字段
 
 | 字段 | 必需 | 说明 |
 | --- | --- | --- |
-| `schemaVersion` | 是 | 数字 `1` |
+| `$schema` | 否 | implementation-v2 schema URL |
+| `schemaVersion` | 是 | 数字 `2` |
 | `kind` | 是 | `plugin` 或 `connector` |
-| `id` | 是 | 推荐使用小写 kebab-case |
+| `id` | 是 | 稳定小写实现 ID |
 | `name/summary/version` | 是 | 展示信息和 SemVer |
-| `publisher` | 是 | `{ name, url }` |
-| `repository` | 是 | HTTPS 源码仓 |
+| `repository` | 否 | 无凭据的通用 HTTPS 项目页或源码仓；不限定 GitHub |
 | `license` | 是 | `{ name, url, commercialUse? }` |
 | `protocol` | 是 | `{ package, range }` |
-| `artifact` | 是 | 固定版本 URL、SRI 和可选镜像 |
-| `releaseNotesUrl/publishedAt` | 否 | 版本说明与 ISO 8601 UTC 发布时间 |
+| `artifact` | 是 | 本地 `{ path }`，或 `{ url, integrity }` |
+| `releaseNotesUrl/publishedAt` | 否 | HTTPS 说明页与 ISO 8601 UTC 时间 |
 | `capabilities` | 是 | 实现能力 |
 | `permissions` | 否 | 插件数组或连接器权限对象 |
-| `connector` | 连接器必需 | 家族、变体、授权要求和平台 |
+| `connector` | 连接器必需 | 家族、变体、授权要求与平台 |
 | `tags` | 否 | 发现标签 |
 
-`kind: plugin` 必须使用 `@dancingmusic/plugin-sdk`；`kind: connector` 必须使用 `@dancingmusic/music-connect`。
+v2 禁止 `publisher`、`official`、审核状态和发布 artifact 地址等权威字段。发布人由
+StoreService 根据当前 DancingMusic 账号注入；是否审核通过、是否进入官方签名目录、
+是否已下架也都由服务端分别管理。
 
 ## 插件示例
 
 ```json
 {
-  "schemaVersion": 1,
+  "$schema": "https://raw.githubusercontent.com/DancingMusic/CLI/main/schemas/implementation-v2.schema.json",
+  "schemaVersion": 2,
   "kind": "plugin",
   "id": "example-plugin",
   "name": "Example Plugin",
   "summary": "An audio-reactive visualization.",
   "version": "1.0.0",
-  "publisher": {
-    "name": "Example",
-    "url": "https://github.com/example"
-  },
-  "repository": "https://github.com/example/DancePlugin-Example",
+  "repository": "https://code.example.com/example/DancePlugin-Example",
   "license": {
     "name": "MIT",
-    "url": "https://github.com/example/DancePlugin-Example/blob/main/LICENSE",
+    "url": "https://code.example.com/example/DancePlugin-Example/license",
     "commercialUse": true
   },
   "protocol": {
     "package": "@dancingmusic/plugin-sdk",
     "range": "^1.1.0"
   },
-  "artifact": {
-    "url": "https://github.com/example/DancePlugin-Example/releases/download/v1.0.0/index.js",
-    "integrity": "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
-  },
+  "artifact": { "path": "dist/index.js" },
   "capabilities": ["audio-reactive"],
   "permissions": [],
   "tags": ["example"]
 }
 ```
 
-插件 `license.commercialUse` 在生成 Store 记录时必需；`permissions` 必须是字符串数组。
+插件必须使用 `@dancingmusic/plugin-sdk`。`license.commercialUse` 和插件 permissions
+还会由目标 Store 的严格 schema 与审核策略再次检查。
 
 ## 连接器示例
 
 ```json
 {
-  "schemaVersion": 1,
+  "$schema": "https://raw.githubusercontent.com/DancingMusic/CLI/main/schemas/implementation-v2.schema.json",
+  "schemaVersion": 2,
   "kind": "connector",
   "id": "example-music",
   "name": "Example Music",
   "summary": "An anonymous example catalog.",
   "version": "1.0.0",
-  "publisher": {
-    "name": "Example",
-    "url": "https://github.com/example"
-  },
-  "repository": "https://github.com/example/MusicConnect-Example",
   "license": {
     "name": "MIT",
-    "url": "https://github.com/example/MusicConnect-Example/blob/main/LICENSE"
+    "url": "https://example.com/example-music/license"
   },
   "protocol": {
     "package": "@dancingmusic/music-connect",
     "range": ">=0.4.0"
   },
-  "artifact": {
-    "url": "https://cdn.jsdelivr.net/gh/example/MusicConnect-Example@v1.0.0/dist/index.js",
-    "integrity": "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
-  },
+  "artifact": { "path": "dist/index.js" },
   "connector": {
     "familyId": "example-music",
     "variant": "anonymous",
@@ -108,76 +93,59 @@ CLI 的 implementation-v1 schema 设置了 `additionalProperties: false`，但�
 }
 ```
 
-连接器提交前必须提供 SHA-256 SRI。匿名变体不能声明 `login`；账号变体必须声明 `login`、`authRequirement: required` 和 `permissions.account: true`。
+连接器必须使用 `@dancingmusic/music-connect`。匿名变体不能声明 `login`；账号变体
+必须声明 `login`、`authRequirement: required` 和 `permissions.account: true`。
+匿名与账号能力建议使用独立实现 ID，避免权限升级被伪装成普通更新。
 
-## Artifact 与镜像
+## Artifact
 
-```ts
-interface Artifact {
-  url: string
-  integrity?: string
-  mirrors?: Array<{
-    region: 'global' | 'china'
-    url: string
-  }>
-}
-```
-
-- URL 必须是 HTTPS，并在路径中固定当前版本；
-- 禁止 `main/master/head/latest`；
-- 镜像必须提供与主入口完全相同的字节；
-- 声明镜像时必须提供共同的 `sha256-...`；
-- Store 最终只接受各地域至多一个镜像。
-
-示例摘要是空字节串的合法 SHA-256 SRI，只用于让 JSON 通过格式校验。真实投稿必须替换为实际制品字节的摘要，否则 Store 制品验证会失败。
-
-## 权限形状
-
-插件使用数组：
+账号发布推荐本地文件：
 
 ```json
-["host-actions:playback", "host-actions:navigation"]
+{ "path": "dist/index.js" }
 ```
 
-连接器使用对象：
+路径必须解析到项目根目录内的普通文件。CLI 会拒绝目录、逃逸 symlink、空文件、
+超限文件和读取期间变化的字节，并计算最终 SHA-256/SRI。
+
+v2 也允许描述已存在的不可变 HTTPS 制品：
 
 ```json
 {
-  "networkOrigins": ["https://api.example.com"],
-  "artworkOrigins": ["https://images.example.com"],
-  "account": false
+  "url": "https://downloads.example.com/example-plugin/1.0.0/index.js",
+  "integrity": "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
 }
 ```
 
-`artworkOrigins` 必须是精确 HTTPS origin。不要在任何权限或配置字段中写 Cookie、Token、密码、签名密钥或带 URL 凭据的地址。
+当前账号直传仍必须提供本地字节，可通过 `--artifact` 指定对应文件；服务端不从清单
+中的任意 URL 代下载。URL 形状主要用于兼容预览与迁移，最终官方制品地址由受保护
+发布流程改写为 StoreService 内容寻址路径。
 
-## 规范化映射
+## 权限与秘密
 
-`dancingmusic manifest` 会把实现清单映射为 Store 记录：
+插件 permissions 是字符串数组；连接器 permissions 是包含 `networkOrigins`、
+`artworkOrigins` 与 `account` 的对象。origin 必须是精确 HTTPS origin。
 
-| CLI 字段 | 插件 Store | 连接器 Store |
-| --- | --- | --- |
-| `summary` | `summary` | `description` |
-| `protocol` | `compatibility` | `protocolVersion` |
-| `artifact` | `distribution` | `artifact` |
-| `connector.*` | 不适用 | 家族、变体、授权和平台 |
-| `license` | 完整许可证对象 | 当前只写入许可证名称 |
-| 时间 | 生成 `submittedAt/updatedAt` | 生成 `submittedAt/updatedAt` |
+不要在清单、URL、制品或 Source Map 中写 Cookie、token、密码、私钥、签名文件、
+带凭据 URL 或本机绝对路径。账号连接器的登录状态必须由协议允许的宿主凭据代理保存，
+不能静态打包进连接器。
 
-CLI 0.2.0 还不能表达插件 `compatibility.hostVersion`、连接器 `homepage` 或 `discovery`。需要这些字段时，当前应在 Store PR 中按维护者要求补充。
+## v1 兼容边界
 
-## 本地校验与 Store 准入
+schema v1 仅用于 `dancingmusic github submit` 旧 PR 流程：它要求项目自报 publisher、
+GitHub repository 和固定 URL/SRI。v1 publisher 不会转换为 DancingMusic 账号发布人，
+更不能声明官方身份。新实现应使用 v2 与 `dancingmusic publish`。
+
+## 校验与投稿
 
 ```bash
 dancingmusic validate
 dancingmusic manifest
-dancingmusic submit --dry-run
+dancingmusic publish --dry-run
+dancingmusic publish --yes
 ```
 
-::: danger `validate` 不是最终 Store 审核
-CLI 0.2.0 的本地 schema 与两个 Store 尚未完全收敛。例如 CLI 会接受包含 `.` 或 `_` 的 ID、任意 capability/插件 permission、过多镜像或过宽的协议范围，而 Store 会拒绝其中部分值。项目 ID 应始终使用 kebab-case，并以目标 Store CI、Schema 和维护者审核为最终准入。
-:::
+本地 `validate` 只完成 CLI schema 与基础语义检查。StoreService 会重新检查确切字节、
+摘要、协议与安全约束；DancingStore/MusicStore CI 和人工审核仍是最终准入。
 
-当前 `submit --yes` 适合新增记录。更新既有记录还不能完整保留旧记录元数据，应该手工向目标 Store 提交 PR，直到 CLI 提供正式更新流程。
-
-继续阅读：[CLI 命令](/ecosystem/cli) · [DancingStore API](/ecosystem/dancing-store-api) · [MusicStore API](/ecosystem/music-store-api)
+继续阅读：[CLI 命令](/ecosystem/cli) · [账号登录与发布](/ecosystem/account-publishing) · [DancingStore API](/ecosystem/dancing-store-api) · [MusicStore API](/ecosystem/music-store-api)

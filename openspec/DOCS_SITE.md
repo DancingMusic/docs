@@ -58,7 +58,7 @@ This repository is the single source of public documentation for DancingMusic an
   envelope as JWS JSON Serialization or add transport fields around the Store
   registry payload.
 - StoreService security documentation MUST distinguish public read endpoints
-  from protected mutation endpoints. Every endpoint uses HTTPS. Public catalog
+  from internal service mutation and developer account endpoints. Every endpoint uses HTTPS. Public catalog
   and artifact responses remain publicly readable and use ES256 plus SHA-256
   for authenticity and byte integrity; documentation MUST NOT claim that a
   client-shared encryption key protects public files. Internal mutation
@@ -69,6 +69,15 @@ This repository is the single source of public documentation for DancingMusic an
   instances; an unavailable replay guard fails closed with an encrypted `503`,
   and an in-memory guard is test-only. Key material, bearer values and decrypted
   payloads MUST NOT appear in public examples, query strings or ordinary logs.
+- Public CLI/account APIs MUST NOT share the internal AES key. They document a
+  browser/device authorization flow that returns only DancingMusic-scoped
+  tokens, followed by signed server-key discovery, ephemeral ECDH/HKDF session
+  derivation and per-message AES-256-GCM. Provider tokens, provider uid and
+  production encryption material never appear in examples.
+- Publisher documentation MUST distinguish account identity, public publisher
+  snapshot, review state, signed catalog provenance and publish/withdraw state.
+  Official branding is server-authoritative and cannot be inferred from a name,
+  email, repository or self-declared manifest field.
 - End-user guides MUST direct users to the built-in App markets for official
   connectors and plugins; manual source configuration is a developer or
   third-party workflow and MUST NOT be presented as an official prerequisite.

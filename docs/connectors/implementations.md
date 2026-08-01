@@ -18,7 +18,7 @@
 通过正式审核的连接器使用不可变 SemVer 制品和 SHA-256 SRI。宿主安装前验证来源 envelope 与制品摘要，升级失败时保留旧实现。需要自部署网关的连接器安装后必须先填写网关地址。
 
 ::: info 账号宿主能力
-支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset，并通过受控 provider bridge 向隔离 Worker 提供审核 operation。旧版不承诺这些能力。截至 2026-08-01，四个 QQ 音乐/网易云实现已进入 sequence `6` 的官方签名目录。
+支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset，并通过受控 provider bridge 向隔离 Worker 提供审核 operation。旧版不承诺这些能力。截至 2026-08-01，官方连接器 profile 为空；这些实现记录仅保留作协议开发与后续审核参考，尚未进入官方签名目录，也不会作为预置连接器出现。
 :::
 
 ## QQ / 网易云协议兼容
