@@ -23,4 +23,7 @@ features:
   - title: Store 与开发工具
     details: 查看 DancingStore、MusicStore、实现清单与 Dev Bridge 的机器接口。
     link: /ecosystem/
+  - title: 上传自定义扩展
+    details: 发布单个连接器、自定义连接器市场或第三方 Dance 插件源。
+    link: /ecosystem/custom-sources
 ---

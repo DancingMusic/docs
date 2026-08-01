@@ -2,7 +2,24 @@
 
 官方 StoreService 为 DancingMusic 宿主提供稳定、可验证的插件和音乐连接器目录。它是 **分发与缓存层**，不替代 DancingStore、MusicStore 的审核事实源，也不保存实现源码。
 
-## 对外契约
+## 接口安全分层
+
+“接口加密”不能把公开下载与内部写操作混为一类。StoreService 对所有接口强制
+HTTPS，并按用途叠加不同的应用层保护：
+
+| 接口类型 | 可见性 | 应用层保护 | 客户端判定 |
+| --- | --- | --- | --- |
+| 官方目录 `GET /v1/catalog/**` | 公开只读 | ES256 签名 envelope | 固定 origin、公钥、`keyId`、时间与 sequence |
+| 内容寻址制品 `GET /v1/artifacts/**` | 公开只读 | manifest SHA-256 + 不可变路径 | 路径摘要与下载字节同时匹配 |
+| 健康检查 `GET /health` | 最小公开状态 | 不返回配置、版本细节或秘密 | 仅用于存活探测 |
+| 内部导入及后续运维写接口 | 受保护 | Bearer + AES-256-GCM 请求/响应加密 | 鉴权、时间窗、nonce 与 AEAD 全部通过 |
+
+公开目录和公开制品不能依赖 App 内置的共享解密密钥：一旦把同一对称密钥分发给
+所有客户端，它就不再是秘密。公开读取的正确安全模型是 HTTPS 保护传输、ES256
+证明目录发布者身份、SHA-256 固定制品字节。内部写接口不面向 App，除 HTTPS 外
+还必须使用下面的应用层加密契约。
+
+## 对外只读契约
 
 官方源提供两个目录端点：
 
@@ -134,7 +151,48 @@ CloudBase Static Hosting（内容寻址公开缓存）
 | `GET /health` | 返回最小服务存活状态 |
 | `POST /internal/v1/artifacts/import` | 从允许列表中的私有 GitHub 仓库导入数字 Release asset ID |
 
-导入接口只接受 JSON 中的 `kind`、`artifactId`、`version`、`owner`、`repository`、正整数 `releaseAssetId` 和预期 `sha256`，不接受任意下载 URL。它要求内部 bearer 鉴权、限制请求体，并校验仓库与每次重定向的 HTTPS hostname、字节上限和最终 SHA-256。鉴权错误和日志不得暴露任何已配置凭据。
+导入接口解密后的明文只接受 `kind`、`artifactId`、`version`、`owner`、`repository`、正整数 `releaseAssetId` 和预期 `sha256`，不接受任意下载 URL。它要求内部 bearer 鉴权、限制密文和解密后的请求体，并校验仓库与每次重定向的 HTTPS hostname、字节上限和最终 SHA-256。明文 import JSON 以 HTTP `415` 拒绝；鉴权错误和日志不得暴露任何已配置凭据、加密密钥、解密明文或 GCM 失败细节。
+
+### 内部写接口加密契约
+
+内部写请求的 `Content-Type` 固定为
+`application/vnd.dancingmusic.encrypted+json`。客户端先通过 HTTPS 和 bearer
+鉴权，再提交严格 AES-256-GCM envelope；未知字段必须拒绝：
+
+```ts
+interface InternalEncryptedEnvelope {
+  version: 1
+  keyId: string
+  timestamp: string
+  nonce: string
+  ciphertext: string
+  tag: string
+}
+```
+
+- AES key 固定为 256 bit，只从服务端密钥管理与受保护 CI secret 注入；不得写入
+  仓库、Static Hosting、客户端配置或日志；
+- `nonce` 同时是 12 字节 AES-GCM IV，每个方向、每次消息都必须随机生成，且不得
+  在同一 key 下复用；`tag` 为 16 字节；`nonce`、`ciphertext` 和 `tag` 使用无填充
+  base64url；
+- 请求 AAD 按固定顺序绑定域标识、version、`keyId`、timestamp、nonce、HTTP
+  method 和规范化 path，防止密文被换端点或换方法使用；
+- timestamp 使用 UTC。默认最大请求年龄为 5 分钟，最多允许未来 30 秒的时钟
+  偏差；超出窗口的请求在执行任何写操作前拒绝；
+- 解密与 GCM tag 校验成功后，服务端通过可持久化的 replay guard 原子执行
+  `claim(keyId + nonce, expiresAt)`。已经 claim 的 nonce 一律拒绝，记录保留时间不得
+  短于请求接受窗口；
+- JSON schema、业务授权与幂等检查全部通过后才能导入、发布、下架或删除；失败
+  响应不得指出究竟是 bearer、nonce、tag 还是明文字段错误；
+- 成功与错误响应也使用相同 `keyId` 和全新的随机 nonce 进行 AES-256-GCM 加密，
+  响应 AAD 在相同固定域上额外绑定 HTTP status，避免密文被解释成不同状态；
+- bearer 和 AES key 分属不同用途并可独立轮换。只拿到其中一个不能构造有效写
+  请求；轮换窗口通过 `keyId` 同时接受受限的当前/下一把 key，不接受由请求自行
+  引入的新信任 key。
+
+`GET /health`、公开目录和公开制品不进入这个对称加密协议。内部 endpoint、密钥
+分发方式和 replay guard 存储属于受限运维配置；公开文档只定义安全性质，不提供
+可用凭据、真实 key ID 或生产请求样本。
 
 导入字节先写入不可猜测的 Cloud Storage staging key，成功后提升到内容寻址 final key，最后才把元数据写入 NoSQL；失败时清理 staging，且不能发布元数据。当前 HTTP importer 只实现私有 GitHub Release asset。Package Registry 与 LFS 可以作为冷源策略，但必须由受保护 CI 的专用 adapter 预热，不能伪装成该接口已支持的输入。
 

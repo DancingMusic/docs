@@ -20,7 +20,9 @@ pnpm docs:preview
 
 ## GitHub Pages
 
-推送到 `main` 后，[`deploy-pages.yml`](.github/workflows/deploy-pages.yml) 会构建并部署站点。仓库的 Pages Source 必须设为 **GitHub Actions**。
+推送到 `main` 后，[`deploy-pages.yml`](.github/workflows/deploy-pages.yml) 会构建并部署站点；维护者也可以通过 `workflow_dispatch` 从经过评审的 feature 分支进行部署验收。仓库的 Pages Source 必须设为 **GitHub Actions**。
+
+公开文档地址为 <https://dancingmusic.github.io/docs/>。开发者上传单个连接器、发布自定义市场或添加第三方插件源的网页教程位于 <https://dancingmusic.github.io/docs/ecosystem/custom-sources>，不是只保存在 Git 仓库中的 Markdown 说明。
 
 默认站点地址是 `https://dancingmusic.github.io/docs/`，因此默认 `base` 为 `/docs/`。若以后绑定独立域名：
 

@@ -15,6 +15,6 @@ DancingMusic 采用轻量宿主、公开协议、Store 管理与独立实现的�
 - [Host 与权限边界](/host/)
 - [CLI 与本机 Dev 测试](/ecosystem/cli)
 - [发布、升级与回滚](/ecosystem/releases)
-- [开发者添加单实现或自定义 Store 源](/ecosystem/custom-sources)
+- [开发者上传单实现或发布自定义 Store 源](/ecosystem/custom-sources)：本站公开网页教程，覆盖构建、摘要、HTTPS 托管、安装和更新验证。
 
 遇到问题时先确认应用版本、当前连接器/插件版本及是否带“测试”标识。Dev Bridge 内容只存在于当前测试会话，不代表正式安装。

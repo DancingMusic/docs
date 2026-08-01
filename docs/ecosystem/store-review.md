@@ -48,6 +48,11 @@ type OfficialCatalogEntry =
 
 StoreService 的私有 catalog lifecycle 才是实际发布控制面。首次发布必须选择已审核的 Store source snapshot；撤回必须记录 actor、reason 和 at；恢复上架是重新执行一次 `publish`，可以复用仍在保留期内的已审核 source snapshot，也可以使用新的审核输入。每次 publish 或 withdraw 都让 sequence **恰好增加一次**，新版本发布还会自动撤回同 ID 的旧活动版本。
 
+所有动态导入、发布、下架与恢复写操作都只能走受保护的内部接口：HTTPS 与
+bearer 鉴权之外，请求和响应必须按 [StoreService 内部写接口加密契约](/ecosystem/official-store-service#内部写接口加密契约)
+使用 AES-256-GCM，并通过 timestamp 时间窗与 nonce 原子 claim 防重放。公开目录
+GET 只承载已签名 active 投影，不提供写入口。
+
 公开签名 payload 只包含 lifecycle 中仍为 active 的条目，不包含 withdraw 条目、actor、原因、source snapshot 或审计日志。
 
 ## 常规下架

@@ -73,7 +73,7 @@ export default defineConfig({
           { text: 'Store 与 CLI', link: '/ecosystem/' },
           { text: 'Store 总览', link: '/ecosystem/stores' },
           { text: '官方 StoreService', link: '/ecosystem/official-store-service' },
-          { text: '添加自定义来源', link: '/ecosystem/custom-sources' },
+          { text: '开发者上传与自定义源', link: '/ecosystem/custom-sources' },
           { text: 'Store 审核与撤回', link: '/ecosystem/store-review' },
           { text: 'DancingStore API', link: '/ecosystem/dancing-store-api' },
           { text: 'MusicStore API', link: '/ecosystem/music-store-api' },

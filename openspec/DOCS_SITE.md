@@ -57,6 +57,15 @@ This repository is the single source of public documentation for DancingMusic an
   content-addressed `/v1/artifacts/...` paths. They MUST NOT describe the
   envelope as JWS JSON Serialization or add transport fields around the Store
   registry payload.
+- StoreService security documentation MUST distinguish public read endpoints
+  from protected mutation endpoints. Every endpoint uses HTTPS. Public catalog
+  and artifact responses remain publicly readable and use ES256 plus SHA-256
+  for authenticity and byte integrity; documentation MUST NOT claim that a
+  client-shared encryption key protects public files. Internal mutation
+  requests require bearer authorization and AES-256-GCM encrypted request and
+  response bodies, including a bounded timestamp and single-use nonce to reject
+  replay. Key material, bearer values and decrypted payloads MUST NOT appear in
+  public examples, query strings or ordinary logs.
 - End-user guides MUST direct users to the built-in App markets for official
   connectors and plugins; manual source configuration is a developer or
   third-party workflow and MUST NOT be presented as an official prerequisite.
@@ -71,3 +80,8 @@ This repository is the single source of public documentation for DancingMusic an
 - Pushes to `main` and explicit workflow dispatches may deploy.
 - Deployments use least-privilege Pages permissions and concurrency cancellation.
 - The build uses a frozen lockfile and a pinned Node major version.
+- Developer upload and custom-source tutorials are public website content, not
+  repository-only notes. Their canonical route is
+  `https://dancingmusic.github.io/docs/ecosystem/custom-sources` (or the same
+  route on an explicitly configured custom domain), and releases MUST verify
+  that route after a Pages deployment.
