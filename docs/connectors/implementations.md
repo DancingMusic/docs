@@ -18,19 +18,19 @@
 通过正式审核的连接器使用不可变 SemVer 制品和 SHA-256 SRI。宿主安装前验证来源 envelope 与制品摘要，升级失败时保留旧实现。需要自部署网关的连接器安装后必须先填写网关地址。
 
 ::: info 账号宿主能力
-支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset，并通过受控 provider bridge 向隔离 Worker 提供审核 operation。旧版不承诺这些能力。表中的账号能力是实现与宿主的兼容参考，不代表这些连接器已经进入当前官方签名目录。
+支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset，并通过受控 provider bridge 向隔离 Worker 提供审核 operation。旧版不承诺这些能力。截至 2026-08-01，四个 QQ 音乐/网易云实现已进入 sequence `6` 的官方签名目录。
 :::
 
 ## QQ / 网易云协议兼容
 
 | 实现 ID | Store 版本 | MusicConnect 范围 |
 | --- | --- | --- |
-| `qq-music` | `0.5.4` | `>=0.2.0` |
-| `qq-music-account` | `0.4.1` | `>=0.4.0` |
-| `netease-cloud-music` | `0.5.3` | `>=0.2.0` |
+| `qq-music` | `0.5.5` | `>=0.2.0` |
+| `qq-music-account` | `0.4.2` | `>=0.4.0` |
+| `netease-cloud-music` | `0.5.4` | `>=0.2.0` |
 | `netease-cloud-music-account` | `0.3.1` | `>=0.4.0` |
 
-以上快照来自 MusicStore `main@eff3fcf`，不代表当前官方 profile。实时可安装版本以宿主已验签的 [StoreService 连接器目录](/ecosystem/official-store-service) 或用户明确添加的第三方源为准。
+以上快照来自 MusicStore `codex/official-store-source@bdf5440` 的已发布官方 profile。实时可安装版本以宿主已验签的 [StoreService 连接器目录](/ecosystem/official-store-service) 或用户明确添加的第三方源为准。
 
 QQ 音乐与网易云音乐的具体安装、匿名网关配置和桌面账号登录步骤见：[添加 QQ 音乐与网易云音乐连接器](/guide/qq-netease-connectors)。
 

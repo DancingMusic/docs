@@ -16,7 +16,7 @@
 | Spotify | `spotify` | 必需 | Web / Desktop | Spotify 官方 Web API | Token 短期有效，完整播放另需 Premium/Web Playback SDK |
 
 ::: info 版本与上线状态
-支持账号渠道的桌面版本提供 host-owned QQ 音乐/网易云登录 preset 和受控 provider bridge；旧版或未声明该能力的平台不作账号登录承诺。表格说明平台适配边界，不代表四个相关连接器已经进入官方目录；实时安装状态以宿主验签后的 StoreService payload 为准。
+支持账号渠道的桌面版本提供 host-owned QQ 音乐/网易云登录 preset 和受控 provider bridge；旧版或未声明该能力的平台不作账号登录承诺。截至 2026-08-01，四个 QQ 音乐/网易云实现已进入 sequence `6` 的官方目录；后续实时安装状态仍以宿主验签后的 StoreService payload 为准。
 :::
 
 ## 网关规则

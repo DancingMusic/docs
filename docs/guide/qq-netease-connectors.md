@@ -11,8 +11,8 @@ QQ 音乐和网易云音乐都提供两个独立实现：
 
 匿名版和账号版属于同一平台家族，但拥有独立安装记录和安全边界，可以同时安装。版本号和当前可安装状态以宿主验签后的 StoreService 目录为准。
 
-::: warning 这是条件式安装参考
-支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset 和受控 provider bridge；旧版或未声明能力的平台不承诺账号登录。当前官方目录可能为空，下面列出四种实现只是说明目录包含相应条目时的安装与验证方法，不代表它们已经上线。不要为绕过版本或目录限制而粘贴 Cookie；应先检查应用发行说明、签名目录和来源标识。
+::: info 当前官方目录
+截至 2026-08-01，官方 StoreService 连接器目录 sequence `6` 已发布 `QQ Music 0.5.5`、`QQ Music Account 0.4.2`、`NetEase Cloud Music 0.5.4` 和 `NetEase Cloud Music Account 0.3.1`。支持账号渠道的桌面宿主版本具备 host-owned QQ 音乐/网易云登录 preset 和受控 provider bridge；旧版或未声明能力的平台不承诺账号登录。不要为绕过版本或平台限制而粘贴 Cookie。
 :::
 
 ## 从音乐库快速安装
