@@ -51,7 +51,8 @@ StoreService 的私有 catalog lifecycle 才是实际发布控制面。首次发
 所有动态导入、发布、下架与恢复写操作都只能走受保护的内部接口：HTTPS 与
 bearer 鉴权之外，请求和响应必须按 [StoreService 内部写接口加密契约](/ecosystem/official-store-service#内部写接口加密契约)
 使用 AES-256-GCM，并通过 timestamp 时间窗与 nonce 原子 claim 防重放。公开目录
-GET 只承载已签名 active 投影，不提供写入口。
+GET 只承载已签名 active 投影，不提供写入口。生产 nonce claim 必须跨实例持久化；
+replay guard 故障时写操作 fail-closed，并返回加密 `503`。
 
 公开签名 payload 只包含 lifecycle 中仍为 active 的条目，不包含 withdraw 条目、actor、原因、source snapshot 或审计日志。
 

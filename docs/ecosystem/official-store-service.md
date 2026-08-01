@@ -181,11 +181,16 @@ interface InternalEncryptedEnvelope {
   偏差；超出窗口的请求在执行任何写操作前拒绝；
 - 解密与 GCM tag 校验成功后，服务端通过可持久化的 replay guard 原子执行
   `claim(keyId + nonce, expiresAt)`。已经 claim 的 nonce 一律拒绝，记录保留时间不得
-  短于请求接受窗口；
+  短于请求接受窗口。生产 replay guard 必须把 claim 原子持久化到所有服务实例
+  共享的存储；仅进程内存的实现只能用于单元测试和本机开发，不能进入生产；
+- replay guard 超时、不可达或无法确认 claim 结果时必须 fail-closed，不执行导入、
+  发布、下架或其他写操作，并返回使用同一加密响应契约保护的 HTTP `503`；不得
+  为了可用性降级为跳过 nonce 检查；
 - JSON schema、业务授权与幂等检查全部通过后才能导入、发布、下架或删除；失败
   响应不得指出究竟是 bearer、nonce、tag 还是明文字段错误；
 - 成功与错误响应也使用相同 `keyId` 和全新的随机 nonce 进行 AES-256-GCM 加密，
-  响应 AAD 在相同固定域上额外绑定 HTTP status，避免密文被解释成不同状态；
+  响应 AAD 在相同固定域上额外绑定原请求 nonce 与 HTTP status，避免同一路径、
+  同一状态下的响应被串换到另一请求，也避免密文被解释成不同状态；
 - bearer 和 AES key 分属不同用途并可独立轮换。只拿到其中一个不能构造有效写
   请求；轮换窗口通过 `keyId` 同时接受受限的当前/下一把 key，不接受由请求自行
   引入的新信任 key。

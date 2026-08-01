@@ -64,8 +64,11 @@ This repository is the single source of public documentation for DancingMusic an
   client-shared encryption key protects public files. Internal mutation
   requests require bearer authorization and AES-256-GCM encrypted request and
   response bodies, including a bounded timestamp and single-use nonce to reject
-  replay. Key material, bearer values and decrypted payloads MUST NOT appear in
-  public examples, query strings or ordinary logs.
+  replay. Response AAD MUST bind the originating request nonce and HTTP status.
+  Production replay claims MUST be atomic and persistent across service
+  instances; an unavailable replay guard fails closed with an encrypted `503`,
+  and an in-memory guard is test-only. Key material, bearer values and decrypted
+  payloads MUST NOT appear in public examples, query strings or ordinary logs.
 - End-user guides MUST direct users to the built-in App markets for official
   connectors and plugins; manual source configuration is a developer or
   third-party workflow and MUST NOT be presented as an official prerequisite.
