@@ -14,6 +14,7 @@ This repository is the single source of public documentation for DancingMusic an
 - The default project-site base path is `/docs/` for `https://dancingmusic.github.io/docs/`.
 - A verified custom domain may switch the base to `/` through the `DOCS_BASE_PATH` Actions variable and a committed `docs/public/CNAME`.
 - VitePress owns the generated `404.html`; deployment must preserve it.
+- Navigation branding reuses the official DancingMusic product logo shared by the website and desktop host; independent placeholder artwork is not allowed.
 
 ## Content boundaries
 
