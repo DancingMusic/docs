@@ -83,7 +83,8 @@ export default defineConfig({
           { text: 'dancingmusic.json', link: '/ecosystem/cli-manifest' },
           { text: 'CLI 命令', link: '/ecosystem/cli' },
           { text: '实现目录', link: '/ecosystem/implementations' },
-          { text: '发布与升级', link: '/ecosystem/releases' }
+          { text: '发布与升级', link: '/ecosystem/releases' },
+          { text: '区域化运营自动化', link: '/ecosystem/regional-automation' }
         ]
       },
       {

@@ -20,6 +20,7 @@ Host 安装包 → Release（GitHub + Gitee）→ 应用升级
 - [开发者 CLI 与测试桥](/ecosystem/cli)
 - [实现目录](/ecosystem/implementations)
 - [发布与升级](/ecosystem/releases)
+- [区域化运营自动化（提案）](/ecosystem/regional-automation)：国内、海外的受控传播、内容治理、采集与邮件插件边界。
 - [轻量宿主](/host/)
 
 ## 当前 API 快照

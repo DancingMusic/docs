@@ -23,6 +23,7 @@ This repository is the single source of public documentation for DancingMusic an
 - `connectors`: MusicConnect implementation and distribution documentation.
 - `protocols`: public protocol documentation.
 - `ecosystem`: DancingStore、MusicStore、CLI、manifest 与发布 API。
+- `ecosystem/regional-automation`: 区域化运营控制面、内容治理、受控传播与采集的提案和验收边界；它不包含真实渠道凭据、私有地址或未部署端点。
 - `ecosystem/official-store-service`: 官方 StoreService 的签名目录、制品缓存、发布与灾备边界。
 - `ecosystem/custom-sources`: 单实现侧载、第三方 Store 源及其本机信任边界。
 - `ecosystem/store-review`: 官方审核、上架、下架、恢复与紧急撤销流程。
